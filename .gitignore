@@ -1,0 +1,10 @@
+# Only what CV14 needs to run is versioned: everything else is ignored.
+/*
+!/.gitignore
+!/CV14.c
+!/Homem/
+!/Mulher/
+
+# Files that Windows creates inside folders
+Thumbs.db
+desktop.ini
