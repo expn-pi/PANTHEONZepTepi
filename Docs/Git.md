@@ -3,13 +3,14 @@
 ## Repository
 
 Facts, unless marked:
-- The repository is on GitHub, as `expn-pi/PANTHEONZepTepi`, on the `main` branch. It is public (decision).
+- The repository is on GitHub, as `expn-pi/PANTHEONZepTepi`, on the `main` branch. It stays private until the original code runs again and has a reasonable README, and then becomes public (decision).
 - The author uses TortoiseGit for everything. Claude's work arrives as pull requests (see `CLAUDE.md`, Changing the repository).
 - The first commit has as its author date the date of `CV14.c`, to record the age of the code, and as its commit date that of the push (decision).
 
 | Commit | Dates | Subject |
 |---|---|---|
 | `0081c53` | author: 2004-09-25; commit: 2026-12-19 | The original code of 2004: `CV14.c`, unchanged, the body part files it loads and `.gitignore` |
+| `28dae04` | 2026-12-20 | The project documentation (`CLAUDE.md` and `Docs/`) |
 
 ## What is versioned
 
