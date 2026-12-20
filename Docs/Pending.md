@@ -22,6 +22,12 @@ The author will check the screen limit in Rider and decide between PANTHEON's ru
 
 Check whether Rider folds `#pragma region` blocks in C++ (see `CLAUDE.md`, Code style).
 
+## Before the repository becomes public
+
+### 9. README
+
+Write a reasonable `README.md`, which must also be added to the list in `.gitignore`. Once it exists and the original code runs again (item 2), the repository becomes public (decision).
+
 ## Before phase 5
 
 ### 5. The rest of the C++ style

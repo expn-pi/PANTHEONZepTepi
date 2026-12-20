@@ -15,7 +15,7 @@ Facts, unless marked:
 ## Plan
 
 Decisions, unless marked:
-1. Publish the original code in a public repository on GitHub.
+1. Put the original code in a repository on GitHub. The repository stays private until the code runs again and has a reasonable README, and then becomes public.
 2. Create the documentation in the style of PANTHEON's, with only the caveats that are fundamental for the transition.
 3. Leave in the working folder only the content of the repository and what the documentation needs.
 4. Make the original code run again. It has a bug that happens when the polygon tessellation is called, caused by the change in Windows' memory allocation permission (strong hypothesis).
@@ -27,7 +27,7 @@ Decisions, unless marked:
 | What | Where |
 |---|---|
 | This project, the author's working folder | `C:\Data\Projects\PANTHEONZepTepi` |
-| The repository, which is public | `expn-pi/PANTHEONZepTepi`, on GitHub |
+| The repository, private for now | `expn-pi/PANTHEONZepTepi`, on GitHub |
 | The complete original material: all the versions, the source art and the references of the time | `C:\Data\Projects\CorposVirtuais` |
 | The projects the rules came from | `C:\Data\Projects\PANTHEON` and `C:\Data\Projects\PANTHEONServer` |
 
@@ -51,7 +51,7 @@ On claude.ai, this project has a Claude project of its own.
 - The project's decisions live only in this file and in `Docs/`. If Claude's memory disagrees with them, the decisions win.
 - One topic per conversation. When the author asks what changes in this file, reply with only the changed parts.
 - If the conversation starts at medium reasoning effort or lower, tell the author in the first reply, so that he can raise it.
-- The repository is public: personal matters stay out of this file and of `Docs/`.
+- The repository will be public: personal matters stay out of this file and of `Docs/`.
 
 ## Changing the repository
 
@@ -166,6 +166,7 @@ Facts, unless marked:
 
 Facts, unless marked:
 - The repository has the original code, in its first commit, and this documentation (see `Docs/Git.md`).
+- The repository is still private (see `Docs/Git.md`).
 - The documentation was created on this date, still with pending items.
 - The Rider project and freeglut are still to be set up by the author, and the original code has not been built again yet.
 - Out of git, the working folder keeps the test XML files, in `Arquivos` (decision). It also still has the source art, in `Transicao` and `TransicoH`, and the `Debug` folder, empty.
