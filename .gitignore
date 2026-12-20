@@ -1,6 +1,8 @@
-# Only what CV14 needs to run is versioned: everything else is ignored.
+# Only the documentation and what CV14 needs to run are versioned: everything else is ignored.
 /*
 !/.gitignore
+!/CLAUDE.md
+!/Docs/
 !/CV14.c
 !/Homem/
 !/Mulher/
