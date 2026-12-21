@@ -8,8 +8,7 @@
 #define CALLBACK
 #endif
 
-//-----------------Estruturas e Variaveis----------------------------------//
-
+//---------------Estruturas e Variaveis-------------------------//
 int Lista;
 
 
@@ -20,34 +19,34 @@ struct Cor{
 };
 
 
-struct Lim{										//Registra o inicio e o fim do desenho na pilha
+struct Lim{ //Registra o inicio e o fim do desenho na pilha
 	int Inf;
 	int Sup;
 };
 
-struct Arm1V{									//Armazenamento para desenhos com 1 variavel
+struct Arm1V{ //Armazenamento para desenhos com 1 variavel
 	struct Lim Tam[3];
 };
 
-struct Arm2V{									//Armazenamento para desenhos com 2 variaveis
+struct Arm2V{ //Armazenamento para desenhos com 2 variaveis
 	struct Arm1V Tam[3];
-	struct Lim Aux;									//Matriz Auxiliar
+	struct Lim Aux; //Matriz Auxiliar
 };
 
-struct Arm3V{									//Armazenamento para desenhos com 3 variaveis
+struct Arm3V{ //Armazenamento para desenhos com 3 variaveis
 	struct Arm2V Tam[3];
-	struct Lim Aux;									//Matriz Auxiliar
+	struct Lim Aux; //Matriz Auxiliar
 };
 
-struct Des1V{									//Tipo para desenhos com 1 variaveis
-	struct Cor C;										//Cor
+struct Des1V{ //Tipo para desenhos com 1 variaveis
+	struct Cor C; //Cor
 	int Fechado,SContorno;
-	float V1;									//Variacao da 1 variavel
-	struct Arm1V D;									//Desenhos,(3)
+	float V1; //Variacao da 1 variavel
+	struct Arm1V D; //Desenhos,(3)
 };
 
-struct Des2V{									//Tipo para desenhos com 2 variaveis
-	struct Cor	C;										//Cor
+struct Des2V{ //Tipo para desenhos com 2 variaveis
+	struct Cor	C; //Cor
 	int Fechado,SContorno;
 	float V1,V2;								//Variacao da 1 e 2 variavel
 	struct Arm2V D;									//Desenhos,(9)
@@ -218,29 +217,30 @@ void CALLBACK vertexCallback(GLvoid *vertex){
 }
 
 GLdouble *vertex;
+//Vertices created by the tessellation
+GLdouble _newVertices[1000][3];
+//Count how many vertices are used to current polygon
+int _newVerticesCount=0;		
 
-void CALLBACK combineCallback(GLdouble coords[3], GLdouble *vertex_data[4], GLfloat weight[4], GLdouble **dataOut ){
+void CALLBACK combineCallback(
+	GLdouble coords[3], GLdouble *vertex_data[4],
+	GLfloat weight[4], GLdouble **dataOut
+){
+	vertex = _newVertices[_newVerticesCount];
+	_newVerticesCount++;
 
+	vertex[0] = coords[0];
+	vertex[1] = coords[1];
+	vertex[2] = coords[2];
 
-   int i;
-   
-   free(vertex);
-   vertex = (GLdouble *) malloc(6 * sizeof(GLdouble));
-
-   vertex[0] = coords[0];
-   vertex[1] = coords[1];
-   vertex[2] = coords[2];
-
-   for (i = 3; i < 6; i++)
-      vertex[i] = weight[0] * vertex_data[0][i] + weight[1] * vertex_data[1][i]+ weight[2] * vertex_data[2][i] + weight[3] * vertex_data[3][i];
-
-   *dataOut = vertex;
+	*dataOut = vertex;
 }
 
-
-void Destrincha (int inicio,int fim){//Separa os Poligonos Concavos em Poligonos Convexos
-	int i=0;
-
+//Separa os Poligonos Concavos em Poligonos Convexos
+void Destrincha (int inicio,int fim){
+	
+	_newVerticesCount=0;
+	
 	GLUtesselator *tobj;
 
 	tobj = gluNewTess();
@@ -250,10 +250,10 @@ void Destrincha (int inicio,int fim){//Separa os Poligonos Concavos em Poligonos
 	gluTessCallback(tobj, GLU_TESS_ERROR, errorCallback);
 	gluTessCallback(tobj, GLU_TESS_COMBINE, combineCallback);
 
-	glShadeModel(GL_FLAT);      
+	glShadeModel(GL_FLAT);
 	gluTessBeginPolygon(tobj, NULL);
 		gluTessBeginContour(tobj);
-		for(i=inicio;i<=fim;i++){
+		for(int i=inicio;i<=fim;i++){
 			gluTessVertex(tobj, M[i], M[i]);
 		}
 		gluTessEndContour(tobj);
@@ -1186,10 +1186,21 @@ char *str_pedaco(char *s,char *aux, int inicio, int fim){
 }
 
 char *Atributo(char *s1,char *s2,char *aux){
-	int indice1,indice2;
-	indice1 = strstr(s1,s2) - s1 + strlen(s2)+1;
-	indice2 = r_strstr(s1,s2)-s1-2;
-	return str_pedaco(s1,aux,indice1, indice2);
+	
+	char *tag = strstr(s1,s2);
+	int isTagMissing = tag == NULL;
+
+	if(isTagMissing)
+	{
+		aux[0]='\0';
+		return aux;
+	}
+	else
+	{
+		int indice1 = tag - s1 + strlen(s2)+1;
+		int indice2 = r_strstr(s1,s2)-s1-2;
+		return str_pedaco(s1,aux,indice1, indice2);
+	}
 }
 
 void Arq_Ler(FILE *arq,char *s){
@@ -2521,11 +2532,11 @@ void Desenha(void){
 	Orelha(382,420,"Cores",Grupo);
 	Orelha(460,420,"Corpo-Virtual",Grupo);
 	
-	if(!strcmp(Grupo,"Corpo-Virtual"))
-    Qual=1;//O desenho deve ser destrinchado na aba corpos virtuais
-	else Qual=0;
-
-	glPushMatrix();//Matrix de transformações para centralização do desenho
+	//O desenho deve ser destrinchado na aba corpos virtuais
+    Qual=1;
+	
+	//Matrix de transformações para centralização do desenho
+	glPushMatrix();
 	glTranslatef(320,65,0); 
 
 	if(!Morfo.Sexo){//Mulher ou Homem
@@ -2754,7 +2765,8 @@ void Desenha(void){
 }
 
 
-int main(void){	
+int main(int argc, char **argv){
+	glutInit(&argc, argv);
 	Janela.Max_x=640;
 	Janela.Max_y=480;
 	Janela.x=Janela.Max_x;
