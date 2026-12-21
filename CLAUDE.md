@@ -18,7 +18,7 @@ Decisions, unless marked:
 1. Put the original code in a repository on GitHub. The repository stays private until the code runs again and has a reasonable README, and then becomes public.
 2. Create the documentation in the style of PANTHEON's, with only the caveats that are fundamental for the transition.
 3. Leave in the working folder only the content of the repository and what the documentation needs.
-4. Make the original code run again. It has a bug that happens when the polygon tessellation is called, caused by the change in Windows' memory allocation permission (strong hypothesis).
+4. Make the original code run again, with only the minimal changes it needs (done; see Current state).
 5. Refactor all the code in C++, with the division into classes in the style of PANTHEON.
 6. Remake the program to run in the browser.
 
@@ -35,7 +35,7 @@ On claude.ai, this project has a Claude project of its own.
 
 ## Working with the author (read first)
 
-- Reply in Brazilian Portuguese. Everything written to the repository is in English: code, identifiers, comments, documentation and commit messages. The exception is the original code, which stays in Portuguese until the refactoring of phase 5.
+- Reply in Brazilian Portuguese. Everything written to the repository is in English: code, identifiers, comments, documentation and commit messages. The exception is the original code, which moves to English little by little, as its parts change (decision).
 - Use the English names of the tools' windows, panels and menus, such as those of Rider, TortoiseGit and GitHub, never translated.
 - Write plain Portuguese, without excessive anglicisms. Keep in English only names, such as those of functions, files and panels, and well-established terms such as commit and push.
 - The author leads the conversation. Answer what was asked and do not propose next steps unless he asks. Scope warnings (below) are the exception.
@@ -76,6 +76,7 @@ Decisions:
 - The overview comes first. Then one item per area, saying what each part does and the important decisions, without going down to each function: the code shows the rest.
 - No pending lists in commit messages; they go in `Docs/Pending.md`.
 - Pull request titles and descriptions follow the same format. The description becomes the message of the squash commit, so it must cover every commit of the pull request.
+- Before a commit, or before opening or updating a pull request, Claude shows the Portuguese translation of the message, or of the title and description, for the author to check. This also applies to the messages Claude suggests for the author's own commits.
 
 ## Scope and simplicity
 
@@ -86,7 +87,7 @@ Decisions:
 ## Engineering principles
 
 Decisions, unless marked:
-- The original code does not follow these principles. They apply from the refactoring of phase 5 on; until then, the original code gets only the minimal changes it needs to run.
+- The original code does not follow these principles. They apply from the refactoring of phase 5 on.
 - Maintainability over performance. Above several of the other rules, the system values low coupling, in the sense of being simple for a person to understand and change: the classes have few links between them, and the class diagram must be readable without many crossing lines. High cohesion: each class owns its domain and its rules.
 - Exceptions, which many classes may know:
   - data transport classes, which know, at worst, a few classes, which also have few connections;
@@ -114,9 +115,9 @@ Decisions, unless marked:
 ### Original code
 
 Decisions, unless marked:
-- Until phase 5, `CV14.c` keeps the style of 2004: C, with names and comments in Portuguese. Changes to it follow that style.
-- `CV14.c` is in Latin-1 (ISO-8859-1), and must stay so. It has only 25 accented characters, but an editor that saves the file in UTF-8 breaks those accents (fact).
-- The line breaks and the indentation of the original code stay as they are.
+- `CV14.c` is still C, in the style of 2004, with names and comments in Portuguese. The parts that change move to the new style little by little, with names and comments in English.
+- `CV14.c` is in Latin-1 (ISO-8859-1), and must stay so. It has only 25 accented characters, but an editor that saves the file in UTF-8 breaks those accents (fact). Rider opens the file as UTF-8 the first time (fact). It must be reloaded as ISO-8859-1, with Reload; Convert would rewrite the file with the accents already broken (fact).
+- The line breaks and the indentation of the parts that do not change stay as they are.
 
 ### New code
 
@@ -145,13 +146,15 @@ Decisions, unless marked:
 - Event managers (`*EventsManager`, singletons) keep the events in `_on...` fields, with `std::function` in place of PANTHEON's `UnityEvent`, and expose them through `AddOn...Listener` and `Set...` methods.
 - Factories (`*Factory`) choose the implementation by the platform or by the configuration, and abstract classes generalize the variations by platform, such as Windows and the browser.
 - A method that logs starts with a local `bool isDebug = false;`, and its log calls go inside `if (isDebug)`, so that the logs of each method can be turned on one by one. Log messages start with the class name. Every `isDebug` goes back to `false` before a published version.
-- Before phase 5, the line breaks and whether each class has a `.h` and a `.cpp` or only the `.h` are still to be decided (see `Docs/Pending.md`).
+- Lines have at most 66 columns, the width of the line `//---------------Estruturas e Variaveis-------------------------//` at the start of `CV14.c`. Claude breaks the lines of the code it writes at that limit. The rules on where to break come from PANTHEON and are still to be brought here (see `Docs/Pending.md`).
+- At first, each class lives only in its `.h`. Later, whether it is worth separating the code that usually goes in `.cpp` files is still to be decided (see `Docs/Pending.md`).
+- `public:` and `private:` are indented inside the class, and the members one level further in, as in the author's Unreal project.
 
 ## Author's environment
 
 Facts, unless marked:
 - Windows, with Rider, which works with C++ projects in `.sln` and `.vcxproj`. Those project files stay out of git.
-- The GLUT in use is freeglut, which accepts the same code as the original GLUT (decision).
+- The GLUT in use is freeglut 3.8.0, which accepts the same code as the original GLUT, with one exception: it requires `glutInit` before the other functions (fact). It and the Rider project live in the root, out of git (see `Docs/Build.md`).
 - Git through TortoiseGit, on `main`. Claude's work arrives as pull requests.
 - Tests are manual: the author builds and runs the program. There are no automated tests.
 
@@ -159,17 +162,18 @@ Facts, unless marked:
 
 | File | Content |
 |---|---|
+| `Docs/Build.md` | How the Rider project and freeglut are set up |
 | `Docs/Git.md` | What is versioned, line endings and the history of the repository |
 | `Docs/Pending.md` | Pending items |
 
-## Current state (2026-12-20)
+## Current state (2026-12-21)
 
 Facts, unless marked:
-- The repository has the original code, in its first commit, and this documentation (see `Docs/Git.md`).
-- The repository is still private (see `Docs/Git.md`).
-- The documentation was created on this date, still with pending items.
-- The Rider project and freeglut are still to be set up by the author, and the original code has not been built again yet.
-- Out of git, the working folder keeps the test XML files, in `Arquivos` (decision). It also still has the source art, in `Transicao` and `TransicoH`, and the `Debug` folder, empty.
+- The repository has the original code, the documentation and the commit that made the code run again (see `Docs/Git.md`).
+- The repository is still private; the README is missing (see `Docs/Pending.md`).
+- The original code builds in Rider, with freeglut, and runs again, with the minimal changes it needed (phase 4).
+- The documentation still has pending items (see `Docs/Pending.md`).
+- Out of git, the working folder keeps the test XML files, in `Arquivos` (decision), the source art, in `Transicao` and `TransicoH`, freeglut and the Rider project, with what the build generates.
 
 ## Maintaining this file
 
