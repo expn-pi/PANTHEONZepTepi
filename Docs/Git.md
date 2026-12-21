@@ -11,15 +11,18 @@ Facts, unless marked:
 |---|---|---|
 | `0081c53` | author: 2004-09-25; commit: 2026-12-19 | The original code of 2004: `CV14.c`, unchanged, the body part files it loads and `.gitignore` |
 | `28dae04` | 2026-12-20 | The project documentation (`CLAUDE.md` and `Docs/`) |
+| `e1a7f7e` | 2026-12-20 | The documentation, updated so that the repository stays private for now |
+| `c95d169` | 2026-12-21 | The original code running again, with minimal changes: `CV14.c` and the 18 pants files, restored |
 
 ## What is versioned
 
 Decisions, unless marked:
 - `.gitignore` ignores everything in the root and allows only a list: `.gitignore` itself, `CLAUDE.md`, the `Docs` folder, `CV14.c` and the `Homem` and `Mulher` folders. Every new file or folder in the root must be added to that list, because whatever is not on it is invisible in TortoiseGit.
-- The `Homem` and `Mulher` folders have only the 306 `.ASE` files that `CV14.c` loads (fact). The 31 that it does not load were deleted on 2026-12-19: the pants, the two `CabecaExemplo`, the woman's `Cenario` and `Interface`, and a version of the breasts with two variables. They are still in the original material (see `CLAUDE.md`, Where things are).
+- The `Homem` and `Mulher` folders have only the 324 `.ASE` files that `CV14.c` loads (fact). The 13 that it does not load were deleted on 2026-12-19: the two `CabecaExemplo`, the woman's `Cenario` and `Interface`, and a version of the breasts with two variables. They are still in the original material (see `CLAUDE.md`, Where things are).
 - Out of git, only in the working folder:
   - the character XML files, in `Arquivos`, which serve for tests. Without that folder, whoever clones the repository can run the program, but `Salvar` saves nothing (fact);
   - the source art, in `Transicao` and `TransicoH`: `.ai` files exported from CorelDRAW, which the program does not read;
+  - the freeglut package, in `freeglut`;
   - the Rider project and everything the build generates;
   - the files that Windows creates inside folders, such as `Thumbs.db` and `desktop.ini`.
 
@@ -29,6 +32,7 @@ Facts:
 - In the repository, text files have LF. On the author's disk they have CRLF, because his git converts them automatically, which indicates `core.autocrlf=true` in the configuration of his git itself.
 - Claude's clone receives the files with LF and writes new files with LF too. On the author's disk, his git converts them to CRLF.
 - `CV14.c` is in Latin-1 (ISO-8859-1). Git does not touch the encoding, only the line endings.
+- A search that does not read `CV14.c` as Latin-1 does not find its accented names, such as `Calça`, the name of the pants files.
 
 ## Commits through TortoiseGit
 
