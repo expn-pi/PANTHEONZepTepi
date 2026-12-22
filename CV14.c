@@ -38,12 +38,7 @@ struct Arm3V{ //Armazenamento para desenhos com 3 variaveis
 	struct Lim Aux; //Matriz Auxiliar
 };
 
-struct Des1V{ //Tipo para desenhos com 1 variaveis
-	struct Cor C; //Cor
-	int Fechado,SContorno;
-	float V1; //Variacao da 1 variavel
-	struct Arm1V D; //Desenhos,(3)
-};
+
 
 struct Des2V{ //Tipo para desenhos com 2 variaveis
 	struct Cor	C; //Cor
@@ -66,7 +61,6 @@ struct Caracteristica{							//Valor da caracteristica (na barra e absoluto)
 
 struct Mulher{									//O Corpo e seus Componentes
 	struct Des3V Peitos[6];
-	struct Des2V Umbigo[1];
 	struct Des2V Bacia[2];
 	struct Des2V Tronco[5];
 	struct Des2V Pes[8];
@@ -79,7 +73,6 @@ struct Mulher{									//O Corpo e seus Componentes
 }Mulher;
 
 struct RoupaFem{
-	short int Sem;
 	struct Des2V Blusa[3];
 	struct Des2V Calca[4];
 }RoupaFem;
@@ -92,7 +85,6 @@ struct CabeloFem{
 
 struct Homem{									//O Corpo e seus Componentes
 	struct Des2V Peitoral[6];
-	struct Des2V Umbigo[1];
 	struct Des2V Bacia[2];
 	struct Des2V Tronco[5];
 	struct Des2V Pes[8];
@@ -290,19 +282,28 @@ void DesPolig2V(int Qual, struct Des2V Pol){
 			for(i=I;i<=S;i++)
 				glVertex2f(M[i][0],M[i][1]);
 		glEnd();
-	}else{
-		glColor3f(Pol.C.R,Pol.C.G,Pol.C.B);						//Desenha o Poligono
-			if(Qual){
-				Destrincha(I,S);			//Qualidade Superior
-			}else{
-				glBegin(GL_POLYGON);
-					for(i=I;i<=S;i++)
-						glVertex2f(M[i][0],M[i][1]); //Qualidade Inferior
-				glEnd();
-			}
-		if(!Pol.SContorno){//Desenha o contorno do poligono
+	}
+	else{
+		//Desenha o Poligono
+		glColor3f(Pol.C.R,Pol.C.G,Pol.C.B);						
+		
+		if(Qual)
+		{
+			//Qualidade Superior
+			Destrincha(I,S);			
+		}
+		else{
+			//Qualidade Inferior
+			glBegin(GL_POLYGON);
+				for(i=I;i<=S;i++)
+					glVertex2f(M[i][0],M[i][1]); 
+			glEnd();
+		}
+		//Desenha o contorno do poligono
+		if(!Pol.SContorno){
 			glColor3f(0,0,0);
-			glBegin(GL_LINE_LOOP);//Desenha o Contorno
+			//Desenha o Contorno
+			glBegin(GL_LINE_LOOP);
 				for(i=I;i<=S;i++)
 					glVertex2f(M[i][0],M[i][1]);
 			glEnd();
@@ -310,18 +311,22 @@ void DesPolig2V(int Qual, struct Des2V Pol){
 	}
 }
 
-void DesPolig3V(int Qual, struct Des3V Pol){
+void DesPolig3V(int Qual, struct Des3V Pol)
+{
 	int i,I,S;
 	I=Pol.D.Aux.Inf;
 	S=Pol.D.Aux.Sup;
 
-	if(!Pol.Fechado){
+	if(!Pol.Fechado)
+	{
 		glColor3f(0,0,0);
 		glBegin(GL_LINE_STRIP);//Desenha o Contorno
 			for(i=I;i<=S;i++)
 				glVertex2f((M[i][0]),(M[i][1]));
 		glEnd();
-	}else{
+	}
+	else
+	{
 		glColor3f(Pol.C.R,Pol.C.G,Pol.C.B);
 			glColor3f(Pol.C.R,Pol.C.G,Pol.C.B);
 			glBegin(GL_POLYGON);//Desenha o Poligono
@@ -338,7 +343,6 @@ void DesPolig3V(int Qual, struct Des3V Pol){
 		}
 	}
 }
-
 
 void Orelha(int x,int y,char *nome,char *atual){
 	int dx=100,dy=20;//tamanho da barra
@@ -358,46 +362,52 @@ void Orelha(int x,int y,char *nome,char *atual){
 	DesenhaTexto(x+5,y+5,20,nome);
 }
 
-void Elipse(int x, int y){
-	int Dx, Dy;
-	float ZOOMx=33,ZOOMy=50;
+void Elipse(int x, int y)
+{
+	float Dx, Dy;
+	
+	float ZOOMx=33;
+	float ZOOMy=50;
 
-	Dx=x+50;
-	Dy=y+120;
+	float f_x = (float) x;
+	float f_y = (float) y;
+	
+	Dx=f_x+50.f;
+	Dy=f_y+120.f;
 
 	glPushMatrix();
 	glTranslatef(Dx,Dy,0);
 	glScalef(ZOOMx,ZOOMy,1);
-	glColor3f(0.8,0.8,0.8);
+	glColor3f(0.8f,0.8f,0.8f);
 	glBegin(GL_POLYGON);
-		glVertex2f(-0.01600,-2.85200);
-		glVertex2f(0.44762,-2.83602);
-		glVertex2f(0.87370,-2.79053);
-		glVertex2f(1.24993,-2.71920);
-		glVertex2f(1.56399,-2.62571);
-		glVertex2f(1.80356,-2.51373);
-		glVertex2f(1.95634,-2.38694);
-		glVertex2f(2.01000,-2.24900);
-		glVertex2f(1.95634,-2.11069);
-		glVertex2f(1.80356,-1.98363);
-		glVertex2f(1.56399,-1.87147);
-		glVertex2f(1.24993,-1.77787);
-		glVertex2f(0.87370,-1.70649);
-		glVertex2f(0.44762,-1.66098);
-		glVertex2f(-0.01600,-1.64500);
-		glVertex2f(-0.47962,-1.66098);
-		glVertex2f(-0.90570,-1.70649);
-		glVertex2f(-1.28193,-1.77787);
-		glVertex2f(-1.59599,-1.87147);
-		glVertex2f(-1.83556,-1.98363);
-		glVertex2f(-1.98834,-2.11069);
-		glVertex2f(-2.04200,-2.24900);
-		glVertex2f(-1.98834,-2.38694);
-		glVertex2f(-1.83556,-2.51373);
-		glVertex2f(-1.59599,-2.62571);
-		glVertex2f(-1.28193,-2.71920);
-		glVertex2f(-0.90570,-2.79053);
-		glVertex2f(-0.47962,-2.83602);
+		glVertex2f(-0.01600f,-2.85200f);
+		glVertex2f(0.44762f,-2.83602f);
+		glVertex2f(0.87370f,-2.79053f);
+		glVertex2f(1.24993f,-2.71920f);
+		glVertex2f(1.56399f,-2.62571f);
+		glVertex2f(1.80356f,-2.51373f);
+		glVertex2f(1.95634f,-2.38694f);
+		glVertex2f(2.01000f,-2.24900f);
+		glVertex2f(1.95634f,-2.11069f);
+		glVertex2f(1.80356f,-1.98363f);
+		glVertex2f(1.56399f,-1.87147f);
+		glVertex2f(1.24993f,-1.77787f);
+		glVertex2f(0.87370f,-1.70649f);
+		glVertex2f(0.44762f,-1.66098f);
+		glVertex2f(-0.01600f,-1.64500f);
+		glVertex2f(-0.47962f,-1.66098f);
+		glVertex2f(-0.90570f,-1.70649f);
+		glVertex2f(-1.28193f,-1.77787f);
+		glVertex2f(-1.59599f,-1.87147f);
+		glVertex2f(-1.83556f,-1.98363f);
+		glVertex2f(-1.98834f,-2.11069f);
+		glVertex2f(-2.04200f,-2.24900f);
+		glVertex2f(-1.98834f,-2.38694f);
+		glVertex2f(-1.83556f,-2.51373f);
+		glVertex2f(-1.59599f,-2.62571f);
+		glVertex2f(-1.28193f,-2.71920f);
+		glVertex2f(-0.90570f,-2.79053f);
+		glVertex2f(-0.47962f,-2.83602f);
 	glEnd();
 
 	glColor3f(0,0,0);
