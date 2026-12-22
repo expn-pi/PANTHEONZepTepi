@@ -173,7 +173,7 @@ struct Janela{										//Variaveis da Janela
 
 
 
-char Grupo[10];									//Grupo a ser trabalhado, (Mudanca de Tela)
+char Grupo[20];									//Grupo a ser trabalhado, (Mudanca de Tela)
 char Funcao[10];								//Funcao a ser execultada, (cliques de botao)
 
 double M[100000][3];									//Deposito para desenhos
