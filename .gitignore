@@ -1,4 +1,4 @@
-# Only the documentation, what CV14 needs to run and two example avatars are versioned: everything else is ignored.
+# Only the documentation, what the program needs to run and two example avatars are versioned: everything else is ignored.
 /*
 !/.gitignore
 !/README.md
@@ -6,7 +6,7 @@
 !/NOTICE
 !/CLAUDE.md
 !/Docs/
-!/CV14.c
+!/main.cpp
 !/Homem/
 !/Mulher/
 !/Arquivos/

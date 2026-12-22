@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include <gl/glut.h>
+#include <GL/glut.h>
 #include <stdio.h>
 #include <string.h>	
 		
@@ -120,7 +120,7 @@ struct mouse{//informacoes sobre o mouse
 	int b;
 }mouse;
 
-struct Morfo{				//Caracteristicas Morfológicas do corpo
+struct Morfo{				//Caracteristicas Morfologicas do corpo
 	char Nome[50];
 	int Sexo;
 	int Careca;
@@ -173,7 +173,7 @@ struct Janela{										//Variaveis da Janela
 
 
 
-char Grupo[10];									//Grupo a ser trabalhado, (Mudanca de Tela)
+char Grupo[20];									//Grupo a ser trabalhado, (Mudanca de Tela)
 char Funcao[10];								//Funcao a ser execultada, (cliques de botao)
 
 double M[100000][3];									//Deposito para desenhos
@@ -200,14 +200,6 @@ void CALLBACK endCallback(void){
    glEnd();
 }
 
-void CALLBACK vertexCallback(GLvoid *vertex){
-   const GLdouble *pointer;
-
-   pointer = (GLdouble *) vertex;
-   glColor3dv(pointer+3);
-   glVertex2dv(vertex);
-}
-
 GLdouble *vertex;
 //Vertices created by the tessellation
 GLdouble _newVertices[1000][3];
@@ -228,6 +220,9 @@ void CALLBACK combineCallback(
 	*dataOut = vertex;
 }
 
+//The type that gluTessCallback expects for every callback
+typedef void (CALLBACK *TessCallback)();
+
 //Separa os Poligonos Concavos em Poligonos Convexos
 void Destrincha (int inicio,int fim){
 	
@@ -236,11 +231,19 @@ void Destrincha (int inicio,int fim){
 	GLUtesselator *tobj;
 
 	tobj = gluNewTess();
-	gluTessCallback(tobj, GLU_TESS_VERTEX, glVertex3dv);
-	gluTessCallback(tobj, GLU_TESS_BEGIN, beginCallback);
+	gluTessCallback(
+		tobj, GLU_TESS_VERTEX, (TessCallback) glVertex3dv
+	);
+	gluTessCallback(
+		tobj, GLU_TESS_BEGIN, (TessCallback) beginCallback
+	);
 	gluTessCallback(tobj, GLU_TESS_END, endCallback);
-	gluTessCallback(tobj, GLU_TESS_ERROR, errorCallback);
-	gluTessCallback(tobj, GLU_TESS_COMBINE, combineCallback);
+	gluTessCallback(
+		tobj, GLU_TESS_ERROR, (TessCallback) errorCallback
+	);
+	gluTessCallback(
+		tobj, GLU_TESS_COMBINE, (TessCallback) combineCallback
+	);
 
 	glShadeModel(GL_FLAT);
 	gluTessBeginPolygon(tobj, NULL);
@@ -261,7 +264,7 @@ void reshape (int w, int h){
    gluOrtho2D(0.0, (GLdouble) w, 0.0, (GLdouble) h);
 }
 
-void DesenhaTexto(int x,int y,int tamanho,char *string)			//Desenha um texto de certo tamanho em uma posicao especifica
+void DesenhaTexto(int x,int y,int tamanho,const char *string)			//Desenha um texto de certo tamanho em uma posicao especifica
 {  
   	glPushMatrix();
         glRasterPos2f(x,y); 
@@ -344,7 +347,7 @@ void DesPolig3V(int Qual, struct Des3V Pol)
 	}
 }
 
-void Orelha(int x,int y,char *nome,char *atual){
+void Orelha(int x,int y,const char *nome,char *atual){
 	int dx=100,dy=20;//tamanho da barra
 	int x1,x2,y1,y2;//coordenadas auxilares da Orelha
 
@@ -692,7 +695,7 @@ void BalanciaCor(struct Cor *C1,struct Palheta P[]){
 	(*C1).B = (float) (*C1).B/total;
 }
 
-void TabCor(int x, int y,char *nome, struct Cor *CorDestino, struct Palheta P[]){
+void TabCor(int x, int y,const char *nome, struct Cor *CorDestino, struct Palheta P[]){
 	int i;
 
 	glColor3f(0.8,0.8,0.8);//Barra Trazeira
@@ -731,7 +734,7 @@ void TabCor(int x, int y,char *nome, struct Cor *CorDestino, struct Palheta P[])
 		glVertex2f(x+200,y);               
 	glEnd();
 
-	for(i=0;i<4;i++){//Cores Disponíveis
+	for(i=0;i<4;i++){//Cores Disponiveis
 
 		AtivaCor(P[i].Cor2);
 		glBegin(GL_POLYGON);
@@ -873,7 +876,7 @@ void TabCor(int x, int y,char *nome, struct Cor *CorDestino, struct Palheta P[])
 	}
 }
 
-void Botao(int x,int y,char *s, char *f){
+void Botao(int x,int y,const char *s, char *f){
 	int dx=100,dy=-7;//tamanho da barra
 
 	glColor3f(0.8,0.8,0.8);//Barra Trazeira
@@ -892,8 +895,8 @@ void Botao(int x,int y,char *s, char *f){
 void Salvar(char *Nome, char *s){ //Salva as configuracoes do usuario
 	
 	FILE *arq;									
-	char *Extencao=".xml";
-	char *Prefixo="Arquivos/";
+	const char *Extencao=".xml";
+	const char *Prefixo="Arquivos/";
 	char Limpo[50]="";
 	strcat(Limpo,Prefixo);
 	strcat(Limpo,Nome);
@@ -1177,7 +1180,7 @@ void Salvar(char *Nome, char *s){ //Salva as configuracoes do usuario
 	}
 };
 
-char *r_strstr(char *s1,char *s2){
+char *r_strstr(char *s1,const char *s2){
 	int i, j, k, esquerda =0;
 
 	for(i=0;s1[i];i++)
@@ -1195,7 +1198,7 @@ char *str_pedaco(char *s,char *aux, int inicio, int fim){
 	return aux;
 }
 
-char *Atributo(char *s1,char *s2,char *aux){
+char *Atributo(char *s1,const char *s2,char *aux){
 	
 	char *tag = strstr(s1,s2);
 	int isTagMissing = tag == NULL;
@@ -1308,7 +1311,7 @@ void Associa3V(struct Des3V Pol[],int Quant,float V1,float V2,float V3){
 void Valor(char *s1,char *s2){
 	int i;
 	for(i=0;i<8;i++) s2[i]=s1[i];
-	s2='\0';
+	s2[8]='\0';
 }
 
 void Leitura(int x,int y,int tam, char *str){
@@ -1403,7 +1406,7 @@ void Arquivo(char *s){
 	}
 }
 
-void Seletor(int x,int y,int *Dado,char *s){
+void Seletor(int x,int y,int *Dado,const char *s){
 	int dx=100,dy=-7;//tamanho da barra
 
 	glColor3f(0.8,0.8,0.8);//Barra Trazeira
@@ -1457,10 +1460,10 @@ void Seletor(int x,int y,int *Dado,char *s){
 	}
 }
 
-float Barra(int x,int y,int *p,char *s){//cordenadas da barra
+float Barra(int x,int y,int *p,const char *s){//cordenadas da barra
 	int dx=100,dy=-7;//tamanho da barra
 	int dbx=10,dby=-3;//tamanho do botao
-	int x1,x2,y1,y2;//coordenadas auxilares do botão
+	int x1,x2,y1,y2;//coordenadas auxilares do botao
     int dmx;//tamanho do medidor
 
 	Elipse(x,y);
@@ -1510,7 +1513,7 @@ float Barra(int x,int y,int *p,char *s){//cordenadas da barra
                glVertex2f(x+dmx+(dx/2),y+dy);
                glVertex2f(x,y+dy);               
     glEnd();
-	glColor3f(0.7,0.7,0.7);//Botão
+	glColor3f(0.7,0.7,0.7);//Botao
 	glBegin(GL_POLYGON);
                glVertex2f(x1,y2);
                glVertex2f(x2,y2);
@@ -1553,7 +1556,7 @@ void DesenhaGrupo3V(int Qual, struct Des3V Pol[],int Quant){//Desenha grupo de p
 		DesPolig3V(Qual,Pol[i]);
 }
 
-void Importa2V(struct Des2V Lista[], char *nome){	//importa de arquivos, grupo de poligonos para o vetor
+void Importa2V(struct Des2V Lista[], const char *nome){	//importa de arquivos, grupo de poligonos para o vetor
 											//M e registra seus limites
 	
 	int i;												//seletor de sinalizador
@@ -1563,11 +1566,11 @@ void Importa2V(struct Des2V Lista[], char *nome){	//importa de arquivos, grupo d
 	int nArq=0,nV1,nV2;									//numero do arquivo corrente
 	int TVert,TVertAnt;									//Tipo de vertice atual e anterior
 
-	//sinalizadores: nô, intercecao, novo poligono, curva fechada 0,1,2,3
-	static char *simbo[]={"		*SHAPE_VERTEX_KNOT","		*SHAPE_VERTEX_INTE",
+	//sinalizadores: no, intercecao, novo poligono, curva fechada 0,1,2,3
+	static const char *simbo[]={"		*SHAPE_VERTEX_KNOT","		*SHAPE_VERTEX_INTE",
 						  "		*SHAPE_VERTEXCOUNT","		*SHAPE_CLOSED\n"};
 	
-	static char *fim[]={"-1-1.ASE","0-1.ASE","1-1.ASE",//Finalizadores p/ arquivos 2V
+	static const char *fim[]={"-1-1.ASE","0-1.ASE","1-1.ASE",//Finalizadores p/ arquivos 2V
 						"-10.ASE", "00.ASE", "10.ASE",
 						"-11.ASE", "01.ASE", "11.ASE"};
 
@@ -1621,7 +1624,7 @@ void Importa2V(struct Des2V Lista[], char *nome){	//importa de arquivos, grupo d
 						//fputs("comeco",debug);fputs("\n",debug);//debug
 					}else 
 						if(i==3){										//Comando de poligono fechado
-							if(nArq==0) Lista[figura+1].Fechado=1;		//A figura que vira é fechada
+							if(nArq==0) Lista[figura+1].Fechado=1;		//A figura que vira e fechada
 						}else{
 							if(i==0) fgets(s2,4+casas,arq);				//limpa espaco entre as variaveis
 							if(i==1) fgets(s2,6+casas,arq);
@@ -1670,7 +1673,7 @@ void Importa2V(struct Des2V Lista[], char *nome){	//importa de arquivos, grupo d
 	}
 }
 
-void Importa3V(struct Des3V Lista[], char *nome){
+void Importa3V(struct Des3V Lista[], const char *nome){
 
 	int i;												//seletor de sinalizador
 	int j;												//Contador de vertices do poligono
@@ -1679,11 +1682,11 @@ void Importa3V(struct Des3V Lista[], char *nome){
 	int nArq=0,nV1,nV2,nV3;								//numero do arquivo corrente
 	int TVert,TVertAnt;									//Tipo de vertice atual e anterior
 
-	//sinalizadores: nô, intercecao, novo poligono, curva fechada 0,1,2,3
-	static char *simbo[]={"		*SHAPE_VERTEX_KNOT","		*SHAPE_VERTEX_INTE",
+	//sinalizadores: no, intercecao, novo poligono, curva fechada 0,1,2,3
+	static const char *simbo[]={"		*SHAPE_VERTEX_KNOT","		*SHAPE_VERTEX_INTE",
 						  "		*SHAPE_VERTEXCOUNT","		*SHAPE_CLOSED\n"};
 	
-	static char *fim[]={"-1-1-1.ASE","0-1-1.ASE","1-1-1.ASE"//Finalizadores p/ arquivos 3V
+	static const char *fim[]={"-1-1-1.ASE","0-1-1.ASE","1-1-1.ASE"//Finalizadores p/ arquivos 3V
 					   ,"-10-1.ASE", "00-1.ASE", "10-1.ASE"
 					   ,"-11-1.ASE", "01-1.ASE", "11-1.ASE"
 					   
@@ -1745,7 +1748,7 @@ void Importa3V(struct Des3V Lista[], char *nome){
 						//fputs("comeco",debug);fputs("\n",debug);//debug
 					}else 
 						if(i==3){										//Comando de poligono fechado
-							if(nArq==0) Lista[figura+1].Fechado=1;		//A figura que vira é fechada
+							if(nArq==0) Lista[figura+1].Fechado=1;		//A figura que vira e fechada
 						}else{
 							if(i==0) fgets(s2,4+casas,arq);				//limpa espaco entre as variaveis
 							if(i==1) fgets(s2,6+casas,arq);
@@ -1893,8 +1896,8 @@ struct Cor MisturaCor(struct Cor Cor1,struct Cor Cor2,float t){
 void Abrir(char *Nome,char *s){
 	FILE *arq;									
 	char texto[1000],aux1[1000],aux2[1000];
-	char *Extencao=".xml";
-	char *Prefixo="Arquivos/";
+	const char *Extencao=".xml";
+	const char *Prefixo="Arquivos/";
 	char Limpo[50]="";
 
 	strcat(Limpo,Prefixo);
@@ -2194,7 +2197,7 @@ void Abrir(char *Nome,char *s){
 			ColoreGrupo2V(Mulher.Cabeca,Cores.Pele,5);
 			Colore3V(&Mulher.Nariz[5],Cores.Pele);
 			ColoreGrupo2V(Mulher.Boca,MisturaCor(Cores.Pele,Cores.Batom,0.3),9);//Mistura o Batom com a cor da pele
-			Colore2V(&Mulher.Boca[8],MisturaCor(MisturaCor(Cores.Pele,Cores.Batom,0.3),CAux,0.3));//Dá o reflexo da boca
+			Colore2V(&Mulher.Boca[8],MisturaCor(MisturaCor(Cores.Pele,Cores.Batom,0.3),CAux,0.3));//Da o reflexo da boca
 
 			ColoreGrupo2V(CabeloFem.Cabelot,Cores.Cabelo,3);
 			ColoreGrupo2V(CabeloFem.Cabelof,Cores.Cabelo,5);
@@ -2321,16 +2324,16 @@ void Inicializa (void){
 	Importa2V(CabeloMasc.Sobrancelhas,"Homem/Sobrancelhas");
 	
 	Importa2V(RoupaFem.Blusa,"Mulher/Roupas/Blusa");
-	Importa2V(RoupaFem.Calca,"Mulher/Roupas/Calça");
+	Importa2V(RoupaFem.Calca,"Mulher/Roupas/Calca");
 
 	Importa2V(RoupaMasc.Blusa,"Homem/Roupas/Blusa");
-	Importa2V(RoupaMasc.Calca,"Homem/Roupas/Calça");
+	Importa2V(RoupaMasc.Calca,"Homem/Roupas/Calca");
 
 	for(i=0;i<topo;i++){
 		M[i][2]=0;
 	};
 	
-	Mulher.Pernas[2].SContorno=1;//retira o contorno de poligonos específicos
+	Mulher.Pernas[2].SContorno=1;//retira o contorno de poligonos especificos
 
 	Mulher.Pes[2].SContorno=1;
 	Mulher.Pes[3].SContorno=1;
@@ -2428,7 +2431,7 @@ void Inicializa (void){
 	SetaCor(&C000,0,0,0);//Cor Negra
 	SetaCor(&C001,0,0,1);//Cor Azul
 
-	ColoreGrupo2V(Mulher.Bracos,Cores.Pele,4);//Colore Grupo Morfológico
+	ColoreGrupo2V(Mulher.Bracos,Cores.Pele,4);//Colore Grupo Morfologico
 	ColoreGrupo2V(Mulher.Pernas,Cores.Pele,10);
 	ColoreGrupo2V(Mulher.Pes,Cores.Pele,8);
 	ColoreGrupo2V(Mulher.Tronco,Cores.Pele,5);
@@ -2447,7 +2450,7 @@ void Inicializa (void){
 	ColoreGrupo2V(CabeloFem.Cabelof,Cores.Cabelo,5);
 	ColoreGrupo2V(CabeloFem.Sobrancelhas,C000,2);
 	ColoreGrupo2V(Mulher.Boca,MisturaCor(Cores.Pele,Cores.Batom,0.3),9);//Mistura o Batom com a cor da pele
-	Colore2V(&Mulher.Boca[8],MisturaCor(MisturaCor(Cores.Pele,Cores.Batom,0.3),C111,0.3));//Dá o reflexo da boca
+	Colore2V(&Mulher.Boca[8],MisturaCor(MisturaCor(Cores.Pele,Cores.Batom,0.3),C111,0.3));//Da o reflexo da boca
 
 	ColoreGrupo2V(Homem.Cabeca,Cores.Pele,5);
 	ColoreGrupo2V(CabeloMasc.Cabelot,Cores.Cabelo,3);
@@ -2478,7 +2481,7 @@ void Inicializa (void){
 
 	Colore3V(&Homem.Nariz[5],Cores.Pele);
 
-	Associa2V(Mulher.Bracos, 4,Morfo.Musculos.Valor,Morfo.Gordura.Valor);//Associa as características aos grupos morfológicos correspondentes
+	Associa2V(Mulher.Bracos, 4,Morfo.Musculos.Valor,Morfo.Gordura.Valor);//Associa as caracteristicas aos grupos morfologicos correspondentes
 	Associa2V(Mulher.Pernas,10,Morfo.Musculos.Valor,Morfo.Gordura.Valor);
 	Associa2V(Mulher.Pes, 8,Morfo.Musculos.Valor,Morfo.Gordura.Valor);
 	Associa2V(Mulher.Tronco, 5,Morfo.Musculos.Valor,Morfo.Gordura.Valor);
@@ -2522,14 +2525,14 @@ void Inicializa (void){
 
 void Desenha(void){
 	int i=0;
-	int Qual;					//Qualidade de exibição do arquivo
+	int Qual;					//Qualidade de exibicao do arquivo
 	float g_face;                  //auxiliar desproporcao da face 
 	float MDeslCab=Zoom.Corpo*(2.227);			//distanciamento do corpo para a cabeca da Mulher
 	float HDeslCab=Zoom.Corpo*(2.744);			//distanciamento do corpo para a cabeca do Homem
 	
     glMatrixMode(GL_MODELVIEW);
 
-	glLoadIdentity(); // Limpa a janela de visualização com a cor de fundo especificada
+	glLoadIdentity(); // Limpa a janela de visualizacao com a cor de fundo especificada
 
 	glClear(GL_COLOR_BUFFER_BIT);
 
@@ -2545,7 +2548,7 @@ void Desenha(void){
 	//O desenho deve ser destrinchado na aba corpos virtuais
     Qual=1;
 	
-	//Matrix de transformações para centralização do desenho
+	//Matrix de transformacoes para centralizacao do desenho
 	glPushMatrix();
 	glTranslatef(320,65,0); 
 
@@ -2732,7 +2735,7 @@ void Desenha(void){
 			ColoreGrupo2V(Mulher.Cabeca,Cores.Pele,5);
 			Colore3V(&Mulher.Nariz[5],Cores.Pele);
 			ColoreGrupo2V(Mulher.Boca,MisturaCor(Cores.Pele,Cores.Batom,0.3),9);//Mistura o Batom com a cor da pele
-			Colore2V(&Mulher.Boca[8],MisturaCor(MisturaCor(Cores.Pele,Cores.Batom,0.3),CAux,0.3));//Dá o reflexo da boca
+			Colore2V(&Mulher.Boca[8],MisturaCor(MisturaCor(Cores.Pele,Cores.Batom,0.3),CAux,0.3));//Da o reflexo da boca
 
 			ColoreGrupo2V(CabeloFem.Cabelot,Cores.Cabelo,3);
 			ColoreGrupo2V(CabeloFem.Cabelof,Cores.Cabelo,5);

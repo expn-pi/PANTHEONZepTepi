@@ -7,7 +7,7 @@ Starting point for Claude to work on this project. The details are in `Docs/`.
 Facts, unless marked:
 - It is a program for creating 2D avatars, the author's undergraduate thesis, completed in February 2004 under the name Sistema de Corpos Virtuais (Virtual Bodies System). The user adjusts the parts of the body, such as height, muscles, fat, face, skin, hair and clothes, and the program interpolates the vertices of each part between extreme versions. The configurations are saved in XML.
 - Its proposal was already PANTHEON's: a standard description of the avatar, usable in any virtual environment. This project is the origin of the PANTHEON system, whose programs carry the PANTHEON name in front.
-- It is written in C for Windows, with the old OpenGL, GLU and GLUT. The original code, `CV14.c`, is the last version of the main line, from September 2004.
+- It is written in C++, with the old OpenGL, GLU and GLUT, and runs on Windows and Linux. All the code is in `main.cpp`, which came from `CV14.c`, the last version of the main line, from September 2004.
 - The code reflects how the author worked in 2004, and the rules of this file, how he works today.
 - The author works alone on the project.
 - `CVComunicador4.c`, the most recent version, from October 2004, is a multiplayer prototype (strong hypothesis). Its code stays in the original material and may be reused later (decision).
@@ -19,7 +19,7 @@ Decisions, unless marked:
 2. Create the documentation in the style of PANTHEON's, with only the caveats that are fundamental for the transition.
 3. Leave in the working folder only the content of the repository and what the documentation needs.
 4. Make the original code run again, with only the minimal changes it needs (done; see Current state).
-5. Refactor all the code in C++, with the division into classes in the style of PANTHEON.
+5. Refactor all the code in C++, with the division into classes in the style of PANTHEON (started).
 6. Adapt the program to PANTHEON's current notation.
 7. Remake the program to run in the browser.
 
@@ -55,17 +55,18 @@ On claude.ai, this project has a Claude project of its own.
 
 Decisions, unless marked:
 - Edit files, commit, push or open pull requests only with the author's permission, given in the same message. Claude may ask for that permission when it saves a lot of work.
-- Work through pull requests, from a separate clone of the GitHub repository, never in the author's working folder. One pull request per conversation, with one commit per change, so that a change can be dropped before the merge.
+- Work through pull requests, from a separate clone of the GitHub repository, never in the author's working folder. One pull request per conversation, which gathers several changes. Claude commits only when the author is going to test, because that is how the code reaches his folder.
 - The author merges with Squash and merge. Each pull request becomes a single commit on `main`, whose message is the pull request's title and description, through a repository setting.
 - To test before the merge, the author switches his working folder to the pull request's branch in TortoiseGit (Fetch, then Switch/Checkout) and builds it in Rider.
 - The author's working folder may be linked to the conversation. Claude may read it, to see his current work or the state of git, but may not write to it.
 - Before a task starts, the author's own work must be committed and pushed, so that Claude's changes never mix with his.
 - Change only what the task asks for. When Claude finds names with typos, it points them out and asks before fixing them.
-- Documentation changes (`CLAUDE.md` and `Docs/`) go in the last commit, at the end of the conversation, since decisions often change along the way. Before writing, Claude shows the Portuguese translation of what it will change, one file at a time.
+- Documentation changes (`CLAUDE.md` and `Docs/`) go in the last commit, at the end of the conversation, only once, since decisions often change along the way. What the next changes will soon make outdated stays out of it. Before writing, Claude shows the Portuguese translation of what it will change, one file at a time.
 - Git versions only what the program needs to run, through a list of allowed files in `.gitignore`. Every new file or folder in the root must be added to that list (see `Docs/Git.md`).
 - Line endings are LF in the repository and CRLF on the author's disk, converted by his git (fact; see `Docs/Git.md`).
 - In Claude's sessions, GitHub answers only through its REST API: `gh auth status` reports the token as invalid, and GraphQL, which `gh pr create` uses, is refused. So pull requests are opened, read and updated with `gh api repos/expn-pi/PANTHEONZepTepi/pulls` (fact).
-- To see the program running, Claude can build a temporary copy on the Linux of its own session, with the adjustments in `Docs/Build.md`, and run it on a virtual screen (fact).
+- To test the program, Claude builds it on the Linux of its own session, with the command in `Docs/Build.md`, and runs it on a virtual screen (fact).
+- Claude tests within a reasonable limit. At each change, it goes through the interface once, in a build with AddressSanitizer, which reports writes past the end of a variable: these errors may appear only on the author's computer, because Visual C++ arranges the memory in another way (fact). It compares the drawings with those of the previous version only when the change affects them or the saved files.
 
 ## Commit messages
 
@@ -75,7 +76,7 @@ Decisions:
 - The overview comes first. Then one item per area, saying what each part does and the important decisions, without going down to each function: the code shows the rest.
 - No pending lists in commit messages; they go in `Docs/Pending.md`.
 - Pull request titles and descriptions follow the same format. The description becomes the message of the squash commit, so it must cover every commit of the pull request.
-- Before a commit, or before opening or updating a pull request, Claude shows the Portuguese translation of the message, or of the title and description, for the author to check. This also applies to the messages Claude suggests for the author's own commits.
+- The author checks the Portuguese translation of the pull request's title and description only once, at the end, before the merge. The messages of the commits along the way are short and need no check, because the squash replaces them. Claude also shows the translation of the messages it suggests for the author's own commits.
 
 ## Scope and simplicity
 
@@ -114,8 +115,8 @@ Decisions, unless marked:
 ### Original code
 
 Decisions, unless marked:
-- `CV14.c` is still C, in the style of 2004, with names and comments in Portuguese. The parts that change move to the new style little by little, with names and comments in English.
-- `CV14.c` is in Latin-1 (ISO-8859-1), and must stay so. It has only 25 accented characters, but an editor that saves the file in UTF-8 breaks those accents (fact). Rider opens the file as UTF-8 the first time (fact). It must be reloaded as ISO-8859-1, with Reload; Convert would rewrite the file with the accents already broken (fact).
+- The code that came from the original is still in the style of 2004, with names and comments in Portuguese. The parts that change move to the new style little by little, with names and comments in English.
+- The code has no accents, so that it opens correctly in any encoding. The comments in Portuguese stay without them until they move to English.
 - The line breaks and the indentation of the parts that do not change stay as they are.
 
 ### New code
@@ -145,7 +146,7 @@ Decisions, unless marked:
 - Event managers (`*EventsManager`, singletons) keep the events in `_on...` fields, with `std::function` in place of PANTHEON's `UnityEvent`, and expose them through `AddOn...Listener` and `Set...` methods.
 - Factories (`*Factory`) choose the implementation by the platform or by the configuration, and abstract classes generalize the variations by platform, such as Windows and the browser.
 - A method that logs starts with a local `bool isDebug = false;`, and its log calls go inside `if (isDebug)`, so that the logs of each method can be turned on one by one. Log messages start with the class name. Every `isDebug` goes back to `false` before a published version.
-- Lines have at most 66 columns, the width of the line `//---------------Estruturas e Variaveis-------------------------//` at the start of `CV14.c`. Claude breaks the lines of the code it writes at that limit. The rules on where to break come from PANTHEON and are still to be brought here (see `Docs/Pending.md`).
+- Lines have at most 66 columns, the width of the line `//---------------Estruturas e Variaveis-------------------------//` at the start of `main.cpp`. Claude breaks the lines of the code it writes at that limit. The rules on where to break come from PANTHEON and are still to be brought here (see `Docs/Pending.md`).
 - At first, each class lives only in its `.h`. Later, whether it is worth separating the code that usually goes in `.cpp` files is still to be decided (see `Docs/Pending.md`).
 - `public:` and `private:` are indented inside the class, and the members one level further in, as in the author's Unreal project.
 
@@ -163,7 +164,7 @@ Facts, unless marked:
 |---|---|
 | `README.md` | The presentation of the program, for visitors |
 | `LICENSE` and `NOTICE` | The MIT license, and the notice of `tess.c`, where the tessellation callbacks come from |
-| `Docs/Build.md` | How the Rider project and freeglut are set up, and the adjustments for Linux |
+| `Docs/Build.md` | How the Rider project and freeglut are set up, and how to build on Linux |
 | `Docs/Git.md` | What is versioned, line endings and the history of the repository |
 | `Docs/Pending.md` | Pending items |
 
@@ -174,9 +175,9 @@ Rules of the README (decisions):
 ## Current state (2026-12-22)
 
 Facts, unless marked:
-- The repository is public, and has the original code, which runs again, the documentation, the README and two example avatars (see `Docs/Git.md`).
-- The original code builds in Rider, with freeglut, with the minimal changes it needed to run again (phase 4).
-- The known bugs of the original code and the adjustments for Linux are in `Docs/Pending.md`, with the other pending items.
+- The repository is public, and has the program, the documentation, the README and two example avatars (see `Docs/Git.md`).
+- The original code was converted to C++, and builds in Rider and on Linux, with freeglut.
+- The known bugs of the original code are in `Docs/Pending.md`, with the other pending items.
 - Out of git, the working folder keeps the other avatar XML files, in `Arquivos`, which serve for tests (decision), the source art, in `Transicao` and `TransicoH`, freeglut and the Rider project, with what the build generates.
 
 ## Maintaining this file
