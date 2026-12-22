@@ -1,6 +1,6 @@
-The tessellation callbacks in CV14.c (beginCallback, errorCallback,
-endCallback, vertexCallback and combineCallback) come from tess.c, an example
-by Silicon Graphics, Inc., which has the notice below.
+The tessellation callbacks in main.cpp (beginCallback, errorCallback,
+endCallback and combineCallback) come from tess.c, an example by Silicon
+Graphics, Inc., which has the notice below.
 
 ------------------------------------------------------------------------------
 

@@ -12,7 +12,7 @@ The limit is 66 columns (see `CLAUDE.md`, Code style). The rules on where to bre
 
 Check whether Rider folds `#pragma region` blocks in C++ (see `CLAUDE.md`, Code style).
 
-## Fixes in `CV14.c`
+## Fixes in `main.cpp`
 
 ### 13. Bugs in `Salvar` and `Abrir`
 
@@ -20,10 +20,6 @@ Three bugs of the original code (facts):
 - `Salvar` records the overall fat only when the overall muscles are not at 0, because the condition tests `Morfo.Musculos.Valor` instead of `Morfo.Gordura.Valor`.
 - `Abrir` does not blend the clothes again, and paints the breasts with the color of the skin even when the avatar is dressed. The clothes are right only after going through the Fisico and Roupas tabs.
 - `Abrir` reads the file into a space of 1000 characters, without checking its size, and a larger file corrupts the memory. The files that the program saves do not reach that size.
-
-### 14. Adjustments for Linux
-
-Make the four adjustments listed in `Docs/Build.md` and, after that, update that section and the sentence of the README that mentions them. The third one is also a bug on Windows: the program writes past the end of `Grupo` (fact).
 
 ## Before phase 5
 
@@ -35,7 +31,7 @@ At the start of phase 5, create `Docs/Diagrams.md`, adapted from PANTHEON's, and
 
 ### 10. The tessellation's vertex pool
 
-The vertices created by the tessellation come from a fixed pool of 1000 slots, which goes back to zero for each polygon (`_newVertices`, in `CV14.c`). The author considers it a temporary solution, enough for the original code to run, to be replaced in phase 5 (decision). The pool's names start with `_`, which C and C++ reserve in global names; in phase 5 they become class members, where the `_` is allowed (fact).
+The vertices created by the tessellation come from a fixed pool of 1000 slots, which goes back to zero for each polygon (`_newVertices`, in `main.cpp`). The author considers it a temporary solution, enough for the original code to run, to be replaced in phase 5 (decision). The pool's names start with `_`, which C and C++ reserve in global names; in phase 5 they become class members, where the `_` is allowed (fact). The tessellation may be the first class, because it is called from only one place (Claude's suggestion, still to be decided).
 
 ## Low priority
 

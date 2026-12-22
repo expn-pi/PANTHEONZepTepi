@@ -4,7 +4,7 @@ PANTHEON Zep Tepi is a program for creating 2D avatars. Users customize their av
 
 ![The Fisico tab of the program, with an avatar and the bars that change its body](Docs/Images/DefaultAvatar.png)
 
-It was originally developed in C, with OpenGL. The [first commit](https://github.com/expn-pi/PANTHEONZepTepi/tree/0081c534576ca7fb1075d0b16e8d37c93442cef4) has the code exactly as it was in 2004. At the end of 2026, it received the fixes required by changes in the technologies it depends on, and its development resumed, to make it compatible with the current PANTHEON system.
+It was originally developed in C, with OpenGL. The [first commit](https://github.com/expn-pi/PANTHEONZepTepi/tree/0081c534576ca7fb1075d0b16e8d37c93442cef4) has the code exactly as it was in 2004. At the end of 2026, it received the fixes required by changes in the technologies it depends on and was converted to C++, and its development resumed, to make it compatible with the current PANTHEON system.
 
 ## Features
 
@@ -111,13 +111,13 @@ The ideas PANTHEON is based on were already here in 2004:
 
 ## Building and running
 
-The program runs on Windows. It is built with Visual C++, as a 32-bit console project with only `CV14.c`, and uses the [freeglut](https://freeglut.sourceforge.net/) library. It also runs on Linux, with four small adjustments. The details are in [`Docs/Build.md`](Docs/Build.md).
+The program runs on Windows and Linux, and uses the [freeglut](https://freeglut.sourceforge.net/) library. On Windows, it is built with Visual C++, as a 32-bit console project with only `main.cpp`. On Linux, a single command is enough. The details are in [`Docs/Build.md`](Docs/Build.md).
 
 It must run from the root of the repository, because that is where it reads the drawings from, in `Homem` and `Mulher`, and the avatars, in `Arquivos`. To open one of the examples, go to the Corpo-Virtual tab, click Abrir, type `0` or `expn` and click Abrir again.
 
 ## What's next
 
-- Refactoring all the code in C++, divided into classes.
+- Dividing the code into classes.
 - Adapting the program to the current [PANTHEON](https://github.com/expn-pi/PANTHEON) notation.
 - Remaking the program to run in web browsers.
 
