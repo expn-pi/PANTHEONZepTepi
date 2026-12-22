@@ -2,11 +2,9 @@
 #include <GL/glut.h>
 #include <stdio.h>
 #include <string.h>	
-		
 
-#ifndef CALLBACK 
-#define CALLBACK
-#endif
+#include "Avatar/PolygonData.h"
+#include "Drawing/PolygonDrawer.h"
 
 //---------------Estruturas e Variaveis-------------------------//
 int Lista;
@@ -176,86 +174,15 @@ struct Janela{										//Variaveis da Janela
 char Grupo[20];									//Grupo a ser trabalhado, (Mudanca de Tela)
 char Funcao[10];								//Funcao a ser execultada, (cliques de botao)
 
-double M[100000][3];									//Deposito para desenhos
+Vertex M[100000];									//Deposito para desenhos
 
 unsigned long int topo=0;							//topo do deposito
+
+PolygonDrawer polygonDrawer;
 
 
 //----------------------Funcoes----------------------------------//
 
-
-void CALLBACK beginCallback(GLenum which){
-   glBegin(which);
-}
-
-void CALLBACK errorCallback(GLenum errorCode){
-   const GLubyte *estring;
-
-   estring = gluErrorString(errorCode);
-   fprintf(stderr, "Tessellation Error: %s\n", estring);
-   exit(0);
-}
-
-void CALLBACK endCallback(void){
-   glEnd();
-}
-
-GLdouble *vertex;
-//Vertices created by the tessellation
-GLdouble _newVertices[1000][3];
-//Count how many vertices are used to current polygon
-int _newVerticesCount=0;		
-
-void CALLBACK combineCallback(
-	GLdouble coords[3], GLdouble *vertex_data[4],
-	GLfloat weight[4], GLdouble **dataOut
-){
-	vertex = _newVertices[_newVerticesCount];
-	_newVerticesCount++;
-
-	vertex[0] = coords[0];
-	vertex[1] = coords[1];
-	vertex[2] = coords[2];
-
-	*dataOut = vertex;
-}
-
-//The type that gluTessCallback expects for every callback
-typedef void (CALLBACK *TessCallback)();
-
-//Separa os Poligonos Concavos em Poligonos Convexos
-void Destrincha (int inicio,int fim){
-	
-	_newVerticesCount=0;
-	
-	GLUtesselator *tobj;
-
-	tobj = gluNewTess();
-	gluTessCallback(
-		tobj, GLU_TESS_VERTEX, (TessCallback) glVertex3dv
-	);
-	gluTessCallback(
-		tobj, GLU_TESS_BEGIN, (TessCallback) beginCallback
-	);
-	gluTessCallback(tobj, GLU_TESS_END, endCallback);
-	gluTessCallback(
-		tobj, GLU_TESS_ERROR, (TessCallback) errorCallback
-	);
-	gluTessCallback(
-		tobj, GLU_TESS_COMBINE, (TessCallback) combineCallback
-	);
-
-	glShadeModel(GL_FLAT);
-	gluTessBeginPolygon(tobj, NULL);
-		gluTessBeginContour(tobj);
-		for(int i=inicio;i<=fim;i++){
-			gluTessVertex(tobj, M[i], M[i]);
-		}
-		gluTessEndContour(tobj);
-	gluTessEndPolygon(tobj);
-
-	gluDeleteTess(tobj);
-}
 
 void reshape (int w, int h){
    glViewport(0, 0, (GLsizei) w, (GLsizei) h);
@@ -273,79 +200,6 @@ void DesenhaTexto(int x,int y,int tamanho,const char *string)			//Desenha um tex
 	glPopMatrix();
 }
 
-
-void DesPolig2V(int Qual, struct Des2V Pol){
-	int i,I,S;
-	I=Pol.D.Aux.Inf;
-	S=Pol.D.Aux.Sup;
-
-	if(!Pol.Fechado){
-		glColor3f(0,0,0);
-		glBegin(GL_LINE_STRIP);//Desenha o Contorno
-			for(i=I;i<=S;i++)
-				glVertex2f(M[i][0],M[i][1]);
-		glEnd();
-	}
-	else{
-		//Desenha o Poligono
-		glColor3f(Pol.C.R,Pol.C.G,Pol.C.B);						
-		
-		if(Qual)
-		{
-			//Qualidade Superior
-			Destrincha(I,S);			
-		}
-		else{
-			//Qualidade Inferior
-			glBegin(GL_POLYGON);
-				for(i=I;i<=S;i++)
-					glVertex2f(M[i][0],M[i][1]); 
-			glEnd();
-		}
-		//Desenha o contorno do poligono
-		if(!Pol.SContorno){
-			glColor3f(0,0,0);
-			//Desenha o Contorno
-			glBegin(GL_LINE_LOOP);
-				for(i=I;i<=S;i++)
-					glVertex2f(M[i][0],M[i][1]);
-			glEnd();
-		}
-	}
-}
-
-void DesPolig3V(int Qual, struct Des3V Pol)
-{
-	int i,I,S;
-	I=Pol.D.Aux.Inf;
-	S=Pol.D.Aux.Sup;
-
-	if(!Pol.Fechado)
-	{
-		glColor3f(0,0,0);
-		glBegin(GL_LINE_STRIP);//Desenha o Contorno
-			for(i=I;i<=S;i++)
-				glVertex2f((M[i][0]),(M[i][1]));
-		glEnd();
-	}
-	else
-	{
-		glColor3f(Pol.C.R,Pol.C.G,Pol.C.B);
-			glColor3f(Pol.C.R,Pol.C.G,Pol.C.B);
-			glBegin(GL_POLYGON);//Desenha o Poligono
-				for(i=I;i<=S;i++)
-					glVertex2f((M[i][0]),(M[i][1]));
-			glEnd();
-
-		if(!Pol.SContorno){//Desenha o contorno do poligono
-			glColor3f(0,0,0);
-			glBegin(GL_LINE_LOOP);//Desenha o Contorno
-				for(i=I;i<=S;i++)
-					glVertex2f((M[i][0]),(M[i][1]));
-			glEnd();
-		}
-	}
-}
 
 void Orelha(int x,int y,const char *nome,char *atual){
 	int dx=100,dy=20;//tamanho da barra
@@ -1544,16 +1398,64 @@ void Proporcao(float valor,float *Co,float *Ca){//Ajusta a proporcao entre o cor
 //grupo  gera suas interpolacoes
 
 
+//Gathers what PolygonDrawer needs from a Des2V or a Des3V
+template<typename Part>
+PolygonData CreatePolygonData(const Part& part)
+{
+	int firstIndex = part.D.Aux.Inf;
+
+	int lastIndex = part.D.Aux.Sup;
+
+	int vertexCount = lastIndex - firstIndex + 1;
+
+	Vertex* firstVertex = &M[firstIndex];
+
+	std::span<Vertex> vertices =
+		std::span<Vertex>(firstVertex, vertexCount);
+
+	Color color = {
+		.red = part.C.R,
+		.green = part.C.G,
+		.blue = part.C.B
+	};
+
+	bool isClosed = part.Fechado != 0;
+
+	bool isOpen = !isClosed;
+
+	bool isOutlineKept = part.SContorno == 0;
+
+	//An open polygon is only its outline, so it always has one
+	bool isOutlined = isOpen || isOutlineKept;
+
+	PolygonData polygon = {
+		.vertices = vertices,
+		.color = color,
+		.isClosed = isClosed,
+		.isOutlined = isOutlined
+	};
+
+	return polygon;
+}
+
 void DesenhaGrupo2V(int Qual, struct Des2V Pol[],int Quant){//Desenha grupo de poligonos
-	int i;
-	for(i=0;i<Quant;i++)
-		DesPolig2V(Qual,Pol[i]);
+	bool isTessellated = Qual != 0;
+
+	for (int i = 0; i < Quant; i++)
+	{
+		PolygonData polygon = CreatePolygonData(Pol[i]);
+
+		polygonDrawer.Draw(polygon, isTessellated);
+	}
 }
 
 void DesenhaGrupo3V(int Qual, struct Des3V Pol[],int Quant){//Desenha grupo de poligonos
-	int i;
-	for(i=0;i<Quant;i++)
-		DesPolig3V(Qual,Pol[i]);
+	for (int i = 0; i < Quant; i++)
+	{
+		PolygonData polygon = CreatePolygonData(Pol[i]);
+
+		polygonDrawer.Draw(polygon, false);
+	}
 }
 
 void Importa2V(struct Des2V Lista[], const char *nome){	//importa de arquivos, grupo de poligonos para o vetor
