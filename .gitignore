@@ -1,11 +1,18 @@
-# Only the documentation and what CV14 needs to run are versioned: everything else is ignored.
+# Only the documentation, what CV14 needs to run and two example avatars are versioned: everything else is ignored.
 /*
 !/.gitignore
+!/README.md
+!/LICENSE
+!/NOTICE
 !/CLAUDE.md
 !/Docs/
 !/CV14.c
 !/Homem/
 !/Mulher/
+!/Arquivos/
+/Arquivos/*
+!/Arquivos/0.xml
+!/Arquivos/expn.xml
 
 # Files that Windows creates inside folders
 Thumbs.db

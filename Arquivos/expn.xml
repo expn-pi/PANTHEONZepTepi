@@ -1,0 +1,28 @@
+<?xml  version="1.0" encoding="UTF-8"?>
+<cv sexo="m">
+<altura>0.200000</altura>
+<musculos>0.620000
+<tronco>-0.400000</tronco>
+<pernas>-0.200000</pernas></musculos>
+<gordura>0.520000
+<tronco>-0.340000</tronco>
+<pernas>-0.460000</pernas>
+<face>-0.460000</face></gordura>
+<queixo>-0.940000</queixo>
+<pele>
+<branca>4.000000</branca>
+<indigena>1.000000</indigena></pele>
+<boca>0.440000
+<largura>0.700000</largura></boca>
+<nariz>0.980000
+<largura>-0.980000</largura>
+<inclinacao>-0.980000</inclinacao></nariz>
+<olhos>0.520000
+<inclinacao>-0.960000</inclinacao>
+<negros>2.000000</negros>
+<verdes>1.000000</verdes>
+<castanhos>4.000000</castanhos></olhos>
+<cabelos>0.760000
+<ondulacao>0.020000</ondulacao>
+<castanhos>1.000000</castanhos></cabelos>
+</cv>
