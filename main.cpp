@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include <gl/glut.h>
+#include <GL/glut.h>
 #include <stdio.h>
 #include <string.h>	
 		
