@@ -1,6 +1,6 @@
 # Pending items
 
-Updated on 2026-12-21.
+Updated on 2026-12-22.
 
 ## Checks in Rider
 
@@ -12,11 +12,18 @@ The limit is 66 columns (see `CLAUDE.md`, Code style). The rules on where to bre
 
 Check whether Rider folds `#pragma region` blocks in C++ (see `CLAUDE.md`, Code style).
 
-## Before the repository becomes public
+## Fixes in `CV14.c`
 
-### 9. README
+### 13. Bugs in `Salvar` and `Abrir`
 
-Write a reasonable `README.md`, which must also be added to the list in `.gitignore`. The original code already runs again; once the README exists, the repository becomes public (decision).
+Three bugs of the original code (facts):
+- `Salvar` records the overall fat only when the overall muscles are not at 0, because the condition tests `Morfo.Musculos.Valor` instead of `Morfo.Gordura.Valor`.
+- `Abrir` does not blend the clothes again, and paints the breasts with the color of the skin even when the avatar is dressed. The clothes are right only after going through the Fisico and Roupas tabs.
+- `Abrir` reads the file into a space of 1000 characters, without checking its size, and a larger file corrupts the memory. The files that the program saves do not reach that size.
+
+### 14. Adjustments for Linux
+
+Make the four adjustments listed in `Docs/Build.md` and, after that, update that section and the sentence of the README that mentions them. The third one is also a bug on Windows: the program writes past the end of `Grupo` (fact).
 
 ## Before phase 5
 
@@ -35,10 +42,6 @@ The vertices created by the tessellation come from a fixed pool of 1000 slots, w
 ### 7. Review the rules
 
 Some rules may be more than a project of this size needs, such as preferring plain classes. For now, all of them stay, because it is better to have too many than too few (decision).
-
-### 8. Sample characters in the repository
-
-The character XML files stay out of git for now (see `Docs/Git.md`). Later, decide whether a few of them go in as examples. Without the `Arquivos` folder, `Salvar` saves nothing in a new clone (fact).
 
 ### 11. Tessellation of the nose and the breasts
 

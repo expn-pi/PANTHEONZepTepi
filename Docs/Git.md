@@ -3,7 +3,7 @@
 ## Repository
 
 Facts, unless marked:
-- The repository is on GitHub, as `expn-pi/PANTHEONZepTepi`, on the `main` branch. It stays private until the original code runs again and has a reasonable README, and then becomes public (decision).
+- The repository is on GitHub, as `expn-pi/PANTHEONZepTepi`, on the `main` branch. It is public (decision).
 - The author uses TortoiseGit for everything. Claude's work arrives as pull requests (see `CLAUDE.md`, Changing the repository).
 - The first commit has as its author date the date of `CV14.c`, to record the age of the code, and as its commit date that of the push (decision).
 
@@ -13,14 +13,16 @@ Facts, unless marked:
 | `28dae04` | 2026-12-20 | The project documentation (`CLAUDE.md` and `Docs/`) |
 | `e1a7f7e` | 2026-12-20 | The documentation, updated so that the repository stays private for now |
 | `c95d169` | 2026-12-21 | The original code running again, with minimal changes: `CV14.c` and the 18 pants files, restored |
+| `d91e533` | 2026-12-21 | The documentation, updated for the end of phase 4 |
 
 ## What is versioned
 
 Decisions, unless marked:
-- `.gitignore` ignores everything in the root and allows only a list: `.gitignore` itself, `CLAUDE.md`, the `Docs` folder, `CV14.c` and the `Homem` and `Mulher` folders. Every new file or folder in the root must be added to that list, because whatever is not on it is invisible in TortoiseGit.
+- `.gitignore` ignores everything in the root and allows only a list: `.gitignore` itself, `README.md`, `LICENSE`, `NOTICE`, `CLAUDE.md`, the `Docs` folder, `CV14.c`, the `Homem` and `Mulher` folders and, in `Arquivos`, only `0.xml` and `expn.xml`, the example avatars of the README. Every new file or folder in the root must be added to that list, because whatever is not on it is invisible in TortoiseGit.
 - The `Homem` and `Mulher` folders have only the 324 `.ASE` files that `CV14.c` loads (fact). The 13 that it does not load were deleted on 2026-12-19: the two `CabecaExemplo`, the woman's `Cenario` and `Interface`, and a version of the breasts with two variables. They are still in the original material (see `CLAUDE.md`, Where things are).
+- The notice of `tess.c` is in `NOTICE`, and not in `LICENSE`, so that GitHub recognizes the MIT license.
 - Out of git, only in the working folder:
-  - the character XML files, in `Arquivos`, which serve for tests. Without that folder, whoever clones the repository can run the program, but `Salvar` saves nothing (fact);
+  - the other avatar XML files, in `Arquivos`, which serve for tests;
   - the source art, in `Transicao` and `TransicoH`: `.ai` files exported from CorelDRAW, which the program does not read;
   - the freeglut package, in `freeglut`;
   - the Rider project and everything the build generates;

@@ -17,3 +17,14 @@ Decisions, unless marked:
 - In the four configurations, the project points to `$(SolutionDir)freeglut\include`, in Additional Include Directories, and to `$(SolutionDir)freeglut\lib` in the Win32 configurations or `$(SolutionDir)freeglut\lib\x64` in the x64 ones, in Additional Library Directories.
 - The name of the `.lib` does not need to go into the project: the freeglut header already asks for `freeglut.lib`, or for `freeglutd.lib` in Debug (fact).
 - `freeglutd.dll` was copied by hand to the `Debug` folder, next to the `.exe`. Without it, the program closes with the code `-1073741515` (`0xC0000135`), of a DLL not found. To run in Release, `freeglut.dll` must go to the `Release` folder (fact).
+
+## Linux
+
+Facts:
+- `CV14.c` also builds and runs on 64-bit Linux, with GCC or Clang and the distribution's own freeglut, after four adjustments, which are still to be made in the repository (see `Docs/Pending.md`):
+  1. In the `#include`, `gl/glut.h` becomes `GL/glut.h`, because Linux distinguishes upper and lower case.
+  2. The 18 `Calça` files become `Calca`, in their names and in the two calls that load them. On Linux, the `ç` of the file names is in UTF-8, and that of the code, in Latin-1. The program does not find the files and crashes when it opens.
+  3. `Grupo` goes from 10 to 20 positions, because "Corpo-Virtual" does not fit in it. With optimization, GCC concludes that this name never appears there, and the Abrir and Salvar buttons disappear.
+  4. The five functions passed to `gluTessCallback` get a type cast, required by GCC 14 and Clang 16 and later.
+- With the adjustments, the command is `gcc CV14.c -o CV14 -lglut -lGLU -lGL -lm`, in the root of the repository.
+- The adjusted program also compiles for Windows with MinGW, in 32 and 64 bits, but it has not been run that way. macOS has not been tested.
