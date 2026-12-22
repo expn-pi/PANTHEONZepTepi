@@ -1,11 +1,11 @@
-# PANTHEON - Zep Tepi
+# PANTHEON Zep Tepi
 
 Starting point for Claude to work on this project. The details are in `Docs/`.
 
 ## The project
 
 Facts, unless marked:
-- It is the Sistema de Corpos Virtuais (Virtual Bodies System), made by the author in 2003 and 2004: a program to create 2D avatars. The user adjusts the parts of the body, such as height, muscles, fat, face, skin, hair and clothes, and the program interpolates the vertices of each part between extreme versions. The configurations are saved in XML.
+- It is a program for creating 2D avatars, the author's undergraduate thesis, completed in February 2004 under the name Sistema de Corpos Virtuais (Virtual Bodies System). The user adjusts the parts of the body, such as height, muscles, fat, face, skin, hair and clothes, and the program interpolates the vertices of each part between extreme versions. The configurations are saved in XML.
 - Its proposal was already PANTHEON's: a standard description of the avatar, usable in any virtual environment. This project is the origin of the PANTHEON system, whose programs carry the PANTHEON name in front.
 - It is written in C for Windows, with the old OpenGL, GLU and GLUT. The original code, `CV14.c`, is the last version of the main line, from September 2004.
 - The code reflects how the author worked in 2004, and the rules of this file, how he works today.
@@ -15,21 +15,19 @@ Facts, unless marked:
 ## Plan
 
 Decisions, unless marked:
-1. Put the original code in a repository on GitHub. The repository stays private until the code runs again and has a reasonable README, and then becomes public.
+1. Put the original code in a public repository on GitHub (done).
 2. Create the documentation in the style of PANTHEON's, with only the caveats that are fundamental for the transition.
 3. Leave in the working folder only the content of the repository and what the documentation needs.
 4. Make the original code run again, with only the minimal changes it needs (done; see Current state).
 5. Refactor all the code in C++, with the division into classes in the style of PANTHEON.
-6. Remake the program to run in the browser.
+6. Adapt the program to PANTHEON's current notation.
+7. Remake the program to run in the browser.
 
 ## Where things are
 
-| What | Where |
-|---|---|
-| This project, the author's working folder | `C:\Data\Projects\PANTHEONZepTepi` |
-| The repository, private for now | `expn-pi/PANTHEONZepTepi`, on GitHub |
-| The complete original material: all the versions, the source art and the references of the time | `C:\Data\Projects\CorposVirtuais` |
-| The projects the rules came from | `C:\Data\Projects\PANTHEON` and `C:\Data\Projects\PANTHEONServer` |
+- The repository is `expn-pi/PANTHEONZepTepi`, on GitHub, and is public.
+- The complete original material, with all the versions, the source art, the references of the time and the thesis, is kept by the author, outside the repository. When Claude needs it, it asks him where it is.
+- The rules came from the PANTHEON and PANTHEONServer projects.
 
 On claude.ai, this project has a Claude project of its own.
 
@@ -51,7 +49,7 @@ On claude.ai, this project has a Claude project of its own.
 - The project's decisions live only in this file and in `Docs/`. If Claude's memory disagrees with them, the decisions win.
 - One topic per conversation. When the author asks what changes in this file, reply with only the changed parts.
 - If the conversation starts at medium reasoning effort or lower, tell the author in the first reply, so that he can raise it.
-- The repository will be public: personal matters stay out of this file and of `Docs/`.
+- The repository is public: personal matters stay out of this file and of `Docs/`.
 
 ## Changing the repository
 
@@ -67,6 +65,7 @@ Decisions, unless marked:
 - Git versions only what the program needs to run, through a list of allowed files in `.gitignore`. Every new file or folder in the root must be added to that list (see `Docs/Git.md`).
 - Line endings are LF in the repository and CRLF on the author's disk, converted by his git (fact; see `Docs/Git.md`).
 - In Claude's sessions, GitHub answers only through its REST API: `gh auth status` reports the token as invalid, and GraphQL, which `gh pr create` uses, is refused. So pull requests are opened, read and updated with `gh api repos/expn-pi/PANTHEONZepTepi/pulls` (fact).
+- To see the program running, Claude can build a temporary copy on the Linux of its own session, with the adjustments in `Docs/Build.md`, and run it on a virtual screen (fact).
 
 ## Commit messages
 
@@ -162,18 +161,23 @@ Facts, unless marked:
 
 | File | Content |
 |---|---|
-| `Docs/Build.md` | How the Rider project and freeglut are set up |
+| `README.md` | The presentation of the program, for visitors |
+| `LICENSE` and `NOTICE` | The MIT license, and the notice of `tess.c`, where the tessellation callbacks come from |
+| `Docs/Build.md` | How the Rider project and freeglut are set up, and the adjustments for Linux |
 | `Docs/Git.md` | What is versioned, line endings and the history of the repository |
 | `Docs/Pending.md` | Pending items |
 
-## Current state (2026-12-21)
+Rules of the README (decisions):
+- It does not repeat what PANTHEON's README already says. In each part, the first mention of PANTHEON is a link, except in the name of this program.
+- "Sex" translates what the program and the XML call Sexo, and "gender" is about the trait itself, as in PANTHEON.
+
+## Current state (2026-12-22)
 
 Facts, unless marked:
-- The repository has the original code, the documentation and the commit that made the code run again (see `Docs/Git.md`).
-- The repository is still private; the README is missing (see `Docs/Pending.md`).
-- The original code builds in Rider, with freeglut, and runs again, with the minimal changes it needed (phase 4).
-- The documentation still has pending items (see `Docs/Pending.md`).
-- Out of git, the working folder keeps the test XML files, in `Arquivos` (decision), the source art, in `Transicao` and `TransicoH`, freeglut and the Rider project, with what the build generates.
+- The repository is public, and has the original code, which runs again, the documentation, the README and two example avatars (see `Docs/Git.md`).
+- The original code builds in Rider, with freeglut, with the minimal changes it needed to run again (phase 4).
+- The known bugs of the original code and the adjustments for Linux are in `Docs/Pending.md`, with the other pending items.
+- Out of git, the working folder keeps the other avatar XML files, in `Arquivos`, which serve for tests (decision), the source art, in `Transicao` and `TransicoH`, freeglut and the Rider project, with what the build generates.
 
 ## Maintaining this file
 
@@ -186,4 +190,5 @@ Decisions:
 - Objectives are decisions. Claude suggests changing an objective only when it seems truly unviable, and not just because a method failed. The author decides.
 - What the code shows, such as class roles, members and call order, is described neither here nor in `Docs/`: read the code. The exception will be the class diagram of the whole project, from phase 5 on.
 - When a decision changes, rewrite or remove the text it replaces instead of adding to it.
+- This file does not record paths of folders on the author's computer.
 - Markdown files: one line per paragraph or list item, never wrapped by hand.
