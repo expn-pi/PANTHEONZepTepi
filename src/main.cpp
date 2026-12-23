@@ -2,6 +2,11 @@
 #include <GL/glut.h>
 #include <stdio.h>
 #include <string.h>	
+
+#include "Drawing/Scenery.h"
+#include "Auxiliary/AuxStr.h"
+#include "Auxiliary/AuxDraw.h"
+#include "Auxiliary/AuxOpenGl.h"
 		
 
 #ifndef CALLBACK 
@@ -257,23 +262,6 @@ void Destrincha (int inicio,int fim){
 	gluDeleteTess(tobj);
 }
 
-void reshape (int w, int h){
-   glViewport(0, 0, (GLsizei) w, (GLsizei) h);
-   glMatrixMode(GL_PROJECTION);
-   glLoadIdentity();
-   gluOrtho2D(0.0, (GLdouble) w, 0.0, (GLdouble) h);
-}
-
-void DesenhaTexto(int x,int y,int tamanho,const char *string)			//Desenha um texto de certo tamanho em uma posicao especifica
-{  
-  	glPushMatrix();
-        glRasterPos2f(x,y); 
-        while(*string)
-             glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24,*string++); 
-	glPopMatrix();
-}
-
-
 void DesPolig2V(int Qual, struct Des2V Pol){
 	int i,I,S;
 	I=Pol.D.Aux.Inf;
@@ -362,308 +350,7 @@ void Orelha(int x,int y,const char *nome,char *atual){
 		if((mouse.x>x1)&&(mouse.x<x2)&&(mouse.y>y1)&&(mouse.y<y2)&&(mouse.b))
 			strcpy(atual,nome);
 	}
-	DesenhaTexto(x+5,y+5,20,nome);
-}
-
-void Elipse(int x, int y)
-{
-	float Dx, Dy;
-	
-	float ZOOMx=33;
-	float ZOOMy=50;
-
-	float f_x = (float) x;
-	float f_y = (float) y;
-	
-	Dx=f_x+50.f;
-	Dy=f_y+120.f;
-
-	glPushMatrix();
-	glTranslatef(Dx,Dy,0);
-	glScalef(ZOOMx,ZOOMy,1);
-	glColor3f(0.8f,0.8f,0.8f);
-	glBegin(GL_POLYGON);
-		glVertex2f(-0.01600f,-2.85200f);
-		glVertex2f(0.44762f,-2.83602f);
-		glVertex2f(0.87370f,-2.79053f);
-		glVertex2f(1.24993f,-2.71920f);
-		glVertex2f(1.56399f,-2.62571f);
-		glVertex2f(1.80356f,-2.51373f);
-		glVertex2f(1.95634f,-2.38694f);
-		glVertex2f(2.01000f,-2.24900f);
-		glVertex2f(1.95634f,-2.11069f);
-		glVertex2f(1.80356f,-1.98363f);
-		glVertex2f(1.56399f,-1.87147f);
-		glVertex2f(1.24993f,-1.77787f);
-		glVertex2f(0.87370f,-1.70649f);
-		glVertex2f(0.44762f,-1.66098f);
-		glVertex2f(-0.01600f,-1.64500f);
-		glVertex2f(-0.47962f,-1.66098f);
-		glVertex2f(-0.90570f,-1.70649f);
-		glVertex2f(-1.28193f,-1.77787f);
-		glVertex2f(-1.59599f,-1.87147f);
-		glVertex2f(-1.83556f,-1.98363f);
-		glVertex2f(-1.98834f,-2.11069f);
-		glVertex2f(-2.04200f,-2.24900f);
-		glVertex2f(-1.98834f,-2.38694f);
-		glVertex2f(-1.83556f,-2.51373f);
-		glVertex2f(-1.59599f,-2.62571f);
-		glVertex2f(-1.28193f,-2.71920f);
-		glVertex2f(-0.90570f,-2.79053f);
-		glVertex2f(-0.47962f,-2.83602f);
-	glEnd();
-
-	glColor3f(0,0,0);
-	glBegin(GL_LINE_LOOP);
-		glVertex2f(-0.01600,-2.85200);
-		glVertex2f(0.44762,-2.83602);
-		glVertex2f(0.87370,-2.79053);
-		glVertex2f(1.24993,-2.71920);
-		glVertex2f(1.56399,-2.62571);
-		glVertex2f(1.80356,-2.51373);
-		glVertex2f(1.95634,-2.38694);
-		glVertex2f(2.01000,-2.24900);
-		glVertex2f(1.95634,-2.11069);
-		glVertex2f(1.80356,-1.98363);
-		glVertex2f(1.56399,-1.87147);
-		glVertex2f(1.24993,-1.77787);
-		glVertex2f(0.87370,-1.70649);
-		glVertex2f(0.44762,-1.66098);
-		glVertex2f(-0.01600,-1.64500);
-		glVertex2f(-0.47962,-1.66098);
-		glVertex2f(-0.90570,-1.70649);
-		glVertex2f(-1.28193,-1.77787);
-		glVertex2f(-1.59599,-1.87147);
-		glVertex2f(-1.83556,-1.98363);
-		glVertex2f(-1.98834,-2.11069);
-		glVertex2f(-2.04200,-2.24900);
-		glVertex2f(-1.98834,-2.38694);
-		glVertex2f(-1.83556,-2.51373);
-		glVertex2f(-1.59599,-2.62571);
-		glVertex2f(-1.28193,-2.71920);
-		glVertex2f(-0.90570,-2.79053);
-		glVertex2f(-0.47962,-2.83602);
-	glEnd();
-	glPopMatrix();
-}
-
-void Cenario(void){//Desenha o Cenario
-	int ZOOM=55,Dx=320,Dy=195;
-	
-	glColor3f(0.67,0.67,0.67);//Topo
-	glBegin(GL_POLYGON);
-		glVertex2f(0,480);
-		glVertex2f(640,480);
-		glVertex2f(640,440);
-		glVertex2f(0,440);
-	glEnd();
-
-	glPushMatrix();
-	glTranslatef (Dx, Dy, 0.0);
-	glScalef(ZOOM,ZOOM,1);
-	glColor3f(0.67,0.67,0.67);//Semi-Circunferencia Superior
-	glBegin(GL_POLYGON);
-		glVertex2f(5.83600,3.39900);
-		glVertex2f(5.83600,4.58100);
-		glVertex2f(-5.83800,4.58100);
-		glVertex2f(-5.83800,3.44000);
-		glVertex2f(-5.27851,3.25362);
-		glVertex2f(-4.60370,3.08809);
-		glVertex2f(-3.82630,2.94626);
-		glVertex2f(-2.95908,2.83099);
-		glVertex2f(-2.01479,2.74512);
-		glVertex2f(-1.00618,2.69150);
-		glVertex2f(0.05400,2.67300);
-		glVertex2f(1.08222,2.69044);
-		glVertex2f(2.06250,2.74101);
-		glVertex2f(2.98317,2.82209);
-		glVertex2f(3.83254,2.93105);
-		glVertex2f(4.59893,3.06527);
-		glVertex2f(5.27064,3.22213);
-	glEnd();
-
-
-	glColor3f(0.67,0.67,0.67);//Base
-	glBegin(GL_POLYGON);
-		glVertex2f(5.83600,-2.39900);
-		glVertex2f(5.83600,-3.58100);
-		glVertex2f(-5.83800,-3.58100);
-		glVertex2f(-5.83800,-2.44000);
-		glVertex2f(-5.27851,-2.25362);
-		glVertex2f(-4.60370,-2.08809);
-		glVertex2f(-3.82630,-1.94626);
-		glVertex2f(-2.95908,-1.83099);
-		glVertex2f(-2.01479,-1.74512);
-		glVertex2f(-1.00618,-1.69150);
-		glVertex2f(0.05400,-1.67300);
-		glVertex2f(1.08222,-1.69044);
-		glVertex2f(2.06250,-1.74101);
-		glVertex2f(2.98317,-1.82209);
-		glVertex2f(3.83254,-1.93105);
-		glVertex2f(4.59893,-2.06527);
-		glVertex2f(5.27064,-2.22213);
-	glEnd();
-    	
-	glColor3f(0.84,0.84,0.84);//Circulo Externo
-	glBegin(GL_POLYGON);
-		glVertex2f(-0.01600,-3.19400);
-		glVertex2f(1.00426,-3.10425);
-		glVertex2f(1.94185,-2.84874);
-		glVertex2f(2.76970,-2.44808);
-		glVertex2f(3.46071,-1.92286);
-		glVertex2f(3.98782,-1.29371);
-		glVertex2f(4.32394,-0.58122);
-		glVertex2f(4.44200,0.19400);
-		glVertex2f(4.32394,0.96885);
-		glVertex2f(3.98782,1.68107);
-		glVertex2f(3.46071,2.31005);
-		glVertex2f(2.76970,2.83515);
-		glVertex2f(1.94185,3.23576);
-		glVertex2f(1.00426,3.49125);
-		glVertex2f(-0.01600,3.58100);
-		glVertex2f(-1.03632,3.49125);
-		glVertex2f(-1.97405,3.23576);
-		glVertex2f(-2.80209,2.83515);
-		glVertex2f(-3.49332,2.31005);
-		glVertex2f(-4.02062,1.68107);
-		glVertex2f(-4.35689,0.96885);
-		glVertex2f(-4.47500,0.19400);
-		glVertex2f(-4.35689,-0.58122);
-		glVertex2f(-4.02062,-1.29371);
-		glVertex2f(-3.49332,-1.9228);
-		glVertex2f(-2.80209,-2.44808);
-		glVertex2f(-1.97405,-2.84874);
-		glVertex2f(-1.03632,-3.10425);
-	glEnd();
-
-	glColor3f(0,0,0);//Contorno do Circulo externo
-	glBegin(GL_LINE_LOOP);
-		glVertex2f(-0.01600,-3.19400);
-		glVertex2f(1.00426,-3.10425);
-		glVertex2f(1.94185,-2.84874);
-		glVertex2f(2.76970,-2.44808);
-		glVertex2f(3.46071,-1.92286);
-		glVertex2f(3.98782,-1.29371);
-		glVertex2f(4.32394,-0.58122);
-		glVertex2f(4.44200,0.19400);
-		glVertex2f(4.32394,0.96885);
-		glVertex2f(3.98782,1.68107);
-		glVertex2f(3.46071,2.31005);
-		glVertex2f(2.76970,2.83515);
-		glVertex2f(1.94185,3.23576);
-		glVertex2f(1.00426,3.49125);
-		glVertex2f(-0.01600,3.58100);
-		glVertex2f(-1.03632,3.49125);
-		glVertex2f(-1.97405,3.23576);
-		glVertex2f(-2.80209,2.83515);
-		glVertex2f(-3.49332,2.31005);
-		glVertex2f(-4.02062,1.68107);
-		glVertex2f(-4.35689,0.96885);
-		glVertex2f(-4.47500,0.19400);
-		glVertex2f(-4.35689,-0.58122);
-		glVertex2f(-4.02062,-1.29371);
-		glVertex2f(-3.49332,-1.9228);
-		glVertex2f(-2.80209,-2.44808);
-		glVertex2f(-1.97405,-2.84874);
-		glVertex2f(-1.03632,-3.10425);
-	glEnd();
- 
-	glColor3f(0.5,0.5,0.5);//Circulo Interno
-	glBegin(GL_POLYGON);
-		glVertex2f(-0.01600,-2.91500);
-		glVertex2f(0.92039,-2.83268);
-		glVertex2f(1.78096,-2.59829);
-		glVertex2f(2.54084,-2.23071);
-		glVertex2f(3.17516,-1.74882);
-		glVertex2f(3.65904,-1.17149);
-		glVertex2f(3.96761,-0.51759);
-		glVertex2f(4.07600,0.19400);
-		glVertex2f(3.96762,0.90527);
-		glVertex2f(3.65904,1.55905);
-		glVertex2f(3.17516,2.13640);
-		glVertex2f(2.54084,2.61840);
-		glVertex2f(1.78096,2.98611);
-		glVertex2f(0.92038,3.22062);
-		glVertex2f(-0.01600,3.30300);
-		glVertex2f(-0.95244,3.22062);
-		glVertex2f(-1.81315,2.98611);
-		glVertex2f(-2.57323,2.61840);
-		glVertex2f(-3.20777,2.13640);
-		glVertex2f(-3.69185,1.55905);
-		glVertex2f(-4.00056,0.90527);
-		glVertex2f(-4.10900,0.19400);
-		glVertex2f(-4.00056,-0.51759);
-		glVertex2f(-3.69185,-1.17149);
-		glVertex2f(-3.20777,-1.74882);
-		glVertex2f(-2.57323,-2.23071);
-		glVertex2f(-1.81315,-2.59829);
-		glVertex2f(-0.95244,-2.83268);
-	glEnd();
-
-	glColor3f(0,0,0);//Contorno Circulo Interno
-	glBegin(GL_LINE_LOOP);
-		glVertex2f(-0.01600,-2.91500);
-		glVertex2f(0.92039,-2.83268);
-		glVertex2f(1.78096,-2.59829);
-		glVertex2f(2.54084,-2.23071);
-		glVertex2f(3.17516,-1.74882);
-		glVertex2f(3.65904,-1.17149);
-		glVertex2f(3.96761,-0.51759);
-		glVertex2f(4.07600,0.19400);
-		glVertex2f(3.96762,0.90527);
-		glVertex2f(3.65904,1.55905);
-		glVertex2f(3.17516,2.13640);
-		glVertex2f(2.54084,2.61840);
-		glVertex2f(1.78096,2.98611);
-		glVertex2f(0.92038,3.22062);
-		glVertex2f(-0.01600,3.30300);
-		glVertex2f(-0.95244,3.22062);
-		glVertex2f(-1.81315,2.98611);
-		glVertex2f(-2.57323,2.61840);
-		glVertex2f(-3.20777,2.13640);
-		glVertex2f(-3.69185,1.55905);
-		glVertex2f(-4.00056,0.90527);
-		glVertex2f(-4.10900,0.19400);
-		glVertex2f(-4.00056,-0.51759);
-		glVertex2f(-3.69185,-1.17149);
-		glVertex2f(-3.20777,-1.74882);
-		glVertex2f(-2.57323,-2.23071);
-		glVertex2f(-1.81315,-2.59829);
-		glVertex2f(-0.95244,-2.83268);
-	glEnd();
-
-	glColor3f(0.6,0.6,0.6);
-	glBegin(GL_POLYGON);//Circulo Pedestal
-		glVertex2f(-0.01600,-2.85200);
-		glVertex2f(0.44762,-2.83602);
-		glVertex2f(0.87370,-2.79053);
-		glVertex2f(1.24993,-2.71920);
-		glVertex2f(1.56399,-2.62571);
-		glVertex2f(1.80356,-2.51373);
-		glVertex2f(1.95634,-2.38694);
-		glVertex2f(2.01000,-2.24900);
-		glVertex2f(1.95634,-2.11069);
-		glVertex2f(1.80356,-1.98363);
-		glVertex2f(1.56399,-1.87147);
-		glVertex2f(1.24993,-1.77787);
-		glVertex2f(0.87370,-1.70649);
-		glVertex2f(0.44762,-1.66098);
-		glVertex2f(-0.01600,-1.64500);
-		glVertex2f(-0.47962,-1.66098);
-		glVertex2f(-0.90570,-1.70649);
-		glVertex2f(-1.28193,-1.77787);
-		glVertex2f(-1.59599,-1.87147);
-		glVertex2f(-1.83556,-1.98363);
-		glVertex2f(-1.98834,-2.11069);
-		glVertex2f(-2.04200,-2.24900);
-		glVertex2f(-1.98834,-2.38694);
-		glVertex2f(-1.83556,-2.51373);
-		glVertex2f(-1.59599,-2.62571);
-		glVertex2f(-1.28193,-2.71920);
-		glVertex2f(-0.90570,-2.79053);
-		glVertex2f(-0.47962,-2.83602);
-	glEnd();
-	glPopMatrix();
+	AuxDraw::DrawText(x+5,y+5,20,nome);
 }
 
 void CopiaCor(struct Cor *C1,struct Cor C2){
@@ -717,7 +404,7 @@ void TabCor(int x, int y,const char *nome, struct Cor *CorDestino, struct Palhet
 		glVertex2f(x+190,y);               
 	glEnd();
 
-	DesenhaTexto(x+10,y+120,0,nome);//Cor tratada
+	AuxDraw::DrawText(x+10,y+120,0,nome);//Cor tratada
 
 	AtivaCor(*CorDestino);//Cor Atual
 	glBegin(GL_POLYGON);
@@ -881,11 +568,11 @@ void Botao(int x,int y,const char *s, char *f){
 
 	glColor3f(0.8,0.8,0.8);//Barra Trazeira
 
-	Elipse(x,y+20);
+	AuxDraw::DrawEllipse(x,y+20);
 
 	glColor3f(0,0,0);
 	
-	DesenhaTexto(x+10,y+20,20,s);
+	AuxDraw::DrawText(x+10,y+20,20,s);
 
 	if((mouse.x>x)&&(mouse.x<x+100)&&(mouse.y>y)&&(mouse.y<y+50)&&(mouse.b)){
 		strcpy(f,s);
@@ -1180,42 +867,6 @@ void Salvar(char *Nome, char *s){ //Salva as configuracoes do usuario
 	}
 };
 
-char *r_strstr(char *s1,const char *s2){
-	int i, j, k, esquerda =0;
-
-	for(i=0;s1[i];i++)
-		for(j=i, k=0; s1[j]==s2[k];j++,k++)
-			if(! s2[k+1])
-				esquerda = i;
-	return((esquerda) ? s1+esquerda: NULL);
-}
-
-char *str_pedaco(char *s,char *aux, int inicio, int fim){
-	int i;
-	for(i=inicio;i<fim;i++)
-		aux[i-inicio]=s[i];
-	aux[fim-inicio]='\0';
-	return aux;
-}
-
-char *Atributo(char *s1,const char *s2,char *aux){
-	
-	char *tag = strstr(s1,s2);
-	int isTagMissing = tag == NULL;
-
-	if(isTagMissing)
-	{
-		aux[0]='\0';
-		return aux;
-	}
-	else
-	{
-		int indice1 = tag - s1 + strlen(s2)+1;
-		int indice2 = r_strstr(s1,s2)-s1-2;
-		return str_pedaco(s1,aux,indice1, indice2);
-	}
-}
-
 void Arq_Ler(FILE *arq,char *s){
 	int i=0;
 	fseek(arq, 0, SEEK_SET);
@@ -1308,12 +959,6 @@ void Associa3V(struct Des3V Pol[],int Quant,float V1,float V2,float V3){
 	}
 }
 
-void Valor(char *s1,char *s2){
-	int i;
-	for(i=0;i<8;i++) s2[i]=s1[i];
-	s2[8]='\0';
-}
-
 void Leitura(int x,int y,int tam, char *str){
 	glColor3f(1,1,1);
 	glBegin(GL_POLYGON);
@@ -1329,7 +974,7 @@ void Leitura(int x,int y,int tam, char *str){
 		glVertex2f(x+190,y+180);
 		glVertex2f(x+190,y+130);                           
 	glEnd();
-	DesenhaTexto(x+20,y+150,1,str);	
+	AuxDraw::DrawText(x+20,y+150,1,str);	
 }
 
 void TeclasEspeciais(int key, int x, int y){
@@ -1411,11 +1056,11 @@ void Seletor(int x,int y,int *Dado,const char *s){
 
 	glColor3f(0.8,0.8,0.8);//Barra Trazeira
 	
-	Elipse(x,y+27);
+	AuxDraw::DrawEllipse(x,y+27);
 
 	glColor3f(0,0,0);
 	
-	DesenhaTexto(x+10,y+40,20,s);
+	AuxDraw::DrawText(x+10,y+40,20,s);
 
 	if(*Dado==1) glColor3f(0.3,0.3,0.3);
 	else glColor3f(0.8,0.8,0.8);
@@ -1466,11 +1111,11 @@ float Barra(int x,int y,int *p,const char *s){//cordenadas da barra
 	int x1,x2,y1,y2;//coordenadas auxilares do botao
     int dmx;//tamanho do medidor
 
-	Elipse(x,y);
+	AuxDraw::DrawEllipse(x,y);
 
 	glColor3f(0,0,0);
 
-	DesenhaTexto(x,y+10,20,s);
+	AuxDraw::DrawText(x,y+10,20,s);
 
     if((mouse.x>x)&&(mouse.x<(x+dx))&&(mouse.y>(y+dy))&&(mouse.y<y-dy)&&(mouse.b)){//Botao da Barra
 		*p=mouse.x-(x+(dx/2));
@@ -1923,32 +1568,32 @@ void Abrir(char *Nome,char *s){
 			strcpy(aux2,"");
 		}
 		{//Altura
-			Atributo(texto,"altura",aux1);
-			Valor(aux1,aux2);
+			AuxStr::Atributo(texto,"altura",aux1);
+			AuxStr::Valor(aux1,aux2);
 			Morfo.Altura.Valor = atof(aux2);
 			Morfo.Altura.Desloc=(int)(Morfo.Altura.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Seios
-			Atributo(texto,"seios",aux1);
-			Valor(aux1,aux2);
+			AuxStr::Atributo(texto,"seios",aux1);
+			AuxStr::Valor(aux1,aux2);
 			Morfo.TamPeitos.Valor = atof(aux2);
 			Morfo.TamPeitos.Desloc=(int)(Morfo.TamPeitos.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Musculatura
-			Atributo(texto,"musculos",aux1);
-			Valor(aux1,aux2);
+			AuxStr::Atributo(texto,"musculos",aux1);
+			AuxStr::Valor(aux1,aux2);
 			Morfo.Musculos.Valor = atof(aux2);
 			Morfo.Musculos.Desloc=(int)(Morfo.Musculos.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Musculo tronco
-			Atributo(texto,"musculos",aux1);
-			Atributo(aux1,"tronco",aux2);
+			AuxStr::Atributo(texto,"musculos",aux1);
+			AuxStr::Atributo(aux1,"tronco",aux2);
 			Morfo.MuscTronco.Valor = atof(aux2);
 			m_tronco=(Morfo.Musculos.Valor + Morfo.MuscTronco.Valor)/2;
 			Morfo.MuscTronco.Desloc=(int)(Morfo.MuscTronco.Valor*50);
@@ -1956,8 +1601,8 @@ void Abrir(char *Nome,char *s){
 			strcpy(aux2,"");
 		}
 		{//Musculo Perna
-			Atributo(texto,"musculos",aux1);
-			Atributo(aux1,"pernas",aux2);
+			AuxStr::Atributo(texto,"musculos",aux1);
+			AuxStr::Atributo(aux1,"pernas",aux2);
 			Morfo.MuscPernas.Valor = atof(aux2);
 			m_pernas=(Morfo.Musculos.Valor + Morfo.MuscPernas.Valor)/2;
 			Morfo.MuscPernas.Desloc=(int)(Morfo.MuscPernas.Valor*50);
@@ -1965,16 +1610,16 @@ void Abrir(char *Nome,char *s){
 			strcpy(aux2,"");
 		}
 		{//Gordura
-			Atributo(texto,"gordura",aux1);
-			Valor(aux1,aux2);
+			AuxStr::Atributo(texto,"gordura",aux1);
+			AuxStr::Valor(aux1,aux2);
 			Morfo.Gordura.Valor = atof(aux2);
 			Morfo.Gordura.Desloc=(int)(Morfo.Gordura.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Gordura Tronco
-			Atributo(texto,"gordura",aux1);
-			Atributo(aux1,"tronco",aux2);
+			AuxStr::Atributo(texto,"gordura",aux1);
+			AuxStr::Atributo(aux1,"tronco",aux2);
 			Morfo.GordTronco.Valor = atof(aux2);
 			g_tronco=(Morfo.Gordura.Valor + Morfo.GordTronco.Valor)/2;
 			Morfo.GordTronco.Desloc=(int)(Morfo.GordTronco.Valor*50);
@@ -1982,8 +1627,8 @@ void Abrir(char *Nome,char *s){
 			strcpy(aux2,"");
 		}
 		{//Gordura Pernas
-			Atributo(texto,"gordura",aux1);
-			Atributo(aux1,"pernas",aux2);
+			AuxStr::Atributo(texto,"gordura",aux1);
+			AuxStr::Atributo(aux1,"pernas",aux2);
 			Morfo.GordPernas.Valor = atof(aux2);
 			g_pernas=(Morfo.Gordura.Valor + Morfo.GordPernas.Valor)/2;
 			Morfo.GordPernas.Desloc=(int)(Morfo.GordPernas.Valor*50);
@@ -1991,8 +1636,8 @@ void Abrir(char *Nome,char *s){
 			strcpy(aux2,"");
 		}
 		{//Gordura Face
-			Atributo(texto,"gordura",aux1);
-			Atributo(aux1,"face",aux2);
+			AuxStr::Atributo(texto,"gordura",aux1);
+			AuxStr::Atributo(aux1,"face",aux2);
 			Morfo.GordFace.Valor = atof(aux2);
 			g_face=(Morfo.Gordura.Valor + Morfo.GordFace.Valor)/2;
 			Morfo.GordFace.Desloc=(int)(Morfo.GordFace.Valor*50);
@@ -2000,143 +1645,143 @@ void Abrir(char *Nome,char *s){
 			strcpy(aux2,"");
 		}
 		{//Queixo
-			Atributo(texto,"queixo",aux1);
-			Valor(aux1,aux2);
+			AuxStr::Atributo(texto,"queixo",aux1);
+			AuxStr::Valor(aux1,aux2);
 			Morfo.Queixo.Valor = atof(aux2);
 			Morfo.Queixo.Desloc=(int)(Morfo.Queixo.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Tamanho Boca
-			Atributo(texto,"boca",aux1);
-			Valor(aux1,aux2);
+			AuxStr::Atributo(texto,"boca",aux1);
+			AuxStr::Valor(aux1,aux2);
 			Morfo.TamBoca.Valor = atof(aux2);
 			Morfo.TamBoca.Desloc=(int)(Morfo.TamBoca.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Largura Boca
-			Atributo(texto,"boca",aux1);
-			Atributo(aux1,"largura",aux2);
+			AuxStr::Atributo(texto,"boca",aux1);
+			AuxStr::Atributo(aux1,"largura",aux2);
 			Morfo.LarBoca.Valor = atof(aux2);
 			Morfo.LarBoca.Desloc=(int)(Morfo.LarBoca.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Tamanho Olhos
-			Atributo(texto,"olhos",aux1);
-			Valor(aux1,aux2);
+			AuxStr::Atributo(texto,"olhos",aux1);
+			AuxStr::Valor(aux1,aux2);
 			Morfo.TamOlhos.Valor = atof(aux2);
 			Morfo.TamOlhos.Desloc=(int)(Morfo.TamOlhos.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Largura Boca
-			Atributo(texto,"olhos",aux1);
-			Atributo(aux1,"inclinacao",aux2);
+			AuxStr::Atributo(texto,"olhos",aux1);
+			AuxStr::Atributo(aux1,"inclinacao",aux2);
 			Morfo.IncOlhos.Valor = atof(aux2);
 			Morfo.IncOlhos.Desloc=(int)(Morfo.IncOlhos.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Tamanho Nariz
-			Atributo(texto,"nariz",aux1);
-			Valor(aux1,aux2);
+			AuxStr::Atributo(texto,"nariz",aux1);
+			AuxStr::Valor(aux1,aux2);
 			Morfo.TamNariz.Valor = atof(aux2);
 			Morfo.TamNariz.Desloc=(int)(Morfo.TamNariz.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Largura Nariz
-			Atributo(texto,"nariz",aux1);
-			Atributo(aux1,"largura",aux2);
+			AuxStr::Atributo(texto,"nariz",aux1);
+			AuxStr::Atributo(aux1,"largura",aux2);
 			Morfo.LarNariz.Valor = atof(aux2);
 			Morfo.LarNariz.Desloc=(int)(Morfo.LarNariz.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Inclinacao Nariz
-			Atributo(texto,"nariz",aux1);
-			Atributo(aux1,"inclinacao",aux2);
+			AuxStr::Atributo(texto,"nariz",aux1);
+			AuxStr::Atributo(aux1,"inclinacao",aux2);
 			Morfo.IncNariz.Valor = atof(aux2);
 			Morfo.IncNariz.Desloc=(int)(Morfo.IncNariz.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Tamanho Cabelos
-			Atributo(texto,"cabelos",aux1);
-			Valor(aux1,aux2);
+			AuxStr::Atributo(texto,"cabelos",aux1);
+			AuxStr::Valor(aux1,aux2);
 			Morfo.TamCabelo.Valor = atof(aux2);
 			Morfo.TamCabelo.Desloc=(int)(Morfo.TamCabelo.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Ondulacao Cabelos
-			Atributo(texto,"cabelos",aux1);
-			Atributo(aux1,"ondulacao",aux2);
+			AuxStr::Atributo(texto,"cabelos",aux1);
+			AuxStr::Atributo(aux1,"ondulacao",aux2);
 			Morfo.OndCabelo.Valor = atof(aux2);
 			Morfo.OndCabelo.Desloc=(int)(Morfo.OndCabelo.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
 		{//Cor da Pele
-			Atributo(texto,"pele",aux1);
+			AuxStr::Atributo(texto,"pele",aux1);
 
-			Atributo(aux1,"branca",aux2);
+			AuxStr::Atributo(aux1,"branca",aux2);
 			P.Pele[0].Quant = atof(aux2);
 			strcpy(aux2,"");
 
-			Atributo(aux1,"indigena",aux2);
+			AuxStr::Atributo(aux1,"indigena",aux2);
 			P.Pele[1].Quant = atof(aux2);
 			strcpy(aux2,"");
 
-			Atributo(aux1,"negra",aux2);
+			AuxStr::Atributo(aux1,"negra",aux2);
 			P.Pele[2].Quant = atof(aux2);
 			strcpy(aux2,"");
 
-			Atributo(aux1,"oriental",aux2);
+			AuxStr::Atributo(aux1,"oriental",aux2);
 			P.Pele[3].Quant = atof(aux2);
 			strcpy(aux2,"");
 
 			strcpy(aux1,"");
 		}
 		{//Cor dos Cabelos
-			Atributo(texto,"cabelos",aux1);
+			AuxStr::Atributo(texto,"cabelos",aux1);
 
-			Atributo(aux1,"negros",aux2);
+			AuxStr::Atributo(aux1,"negros",aux2);
 			P.Cabelo[0].Quant = atof(aux2);
 			strcpy(aux2,"");
 
-			Atributo(aux1,"castanhos",aux2);
+			AuxStr::Atributo(aux1,"castanhos",aux2);
 			P.Cabelo[1].Quant = atof(aux2);
 			strcpy(aux2,"");
 
-			Atributo(aux1,"loiros",aux2);
+			AuxStr::Atributo(aux1,"loiros",aux2);
 			P.Cabelo[2].Quant = atof(aux2);
 			strcpy(aux2,"");
 
-			Atributo(aux1,"ruivos",aux2);
+			AuxStr::Atributo(aux1,"ruivos",aux2);
 			P.Cabelo[3].Quant = atof(aux2);
 			strcpy(aux2,"");
 
 			strcpy(aux1,"");
 		}
 		{//Cor dos Olhos
-			Atributo(texto,"olhos",aux1);
+			AuxStr::Atributo(texto,"olhos",aux1);
 
-			Atributo(aux1,"negros",aux2);
+			AuxStr::Atributo(aux1,"negros",aux2);
 			P.Iris[0].Quant = atof(aux2);
 			strcpy(aux2,"");
 
-			Atributo(aux1,"verdes",aux2);
+			AuxStr::Atributo(aux1,"verdes",aux2);
 			P.Iris[1].Quant = atof(aux2);
 			strcpy(aux2,"");
 
-			Atributo(aux1,"azuis",aux2);
+			AuxStr::Atributo(aux1,"azuis",aux2);
 			P.Iris[2].Quant = atof(aux2);
 			strcpy(aux2,"");
 
-			Atributo(aux1,"castanhos",aux2);
+			AuxStr::Atributo(aux1,"castanhos",aux2);
 			P.Iris[3].Quant = atof(aux2);
 		}
 		
@@ -2536,7 +2181,7 @@ void Desenha(void){
 
 	glClear(GL_COLOR_BUFFER_BIT);
 
-	Cenario();									//Desenha o fundo
+	Scenery::Draw();									//Desenha o fundo
 	
 	Orelha( 20,420,"Fisico",Grupo);				//Telas de opcoes
 	Orelha(109,420,"Face",Grupo);
@@ -2779,15 +2424,20 @@ void Desenha(void){
 
 
 int main(int argc, char **argv){
+	
 	glutInit(&argc, argv);
+	
 	Janela.Max_x=640;
 	Janela.Max_y=480;
 	Janela.x=Janela.Max_x;
 	Janela.y=Janela.Max_y;
+	
 	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
     glutInitWindowSize(Janela.x,Janela.y);
     glutInitWindowPosition(10,10);
-    glutCreateWindow("Sistema de Corpos Virtuais");
+	
+    glutCreateWindow("PANTHEON Zep Tepi");
+	
     glutDisplayFunc(Desenha);
     glutReshapeFunc(AlteraTamanhoJanela);
 	glutMotionFunc(MoveMouseBotaoPressionado);
@@ -2797,5 +2447,6 @@ int main(int argc, char **argv){
 	glutKeyboardFunc(GerenciaTeclado);
     Inicializa();
     glutMainLoop();
+	
 	return 1;
 }
