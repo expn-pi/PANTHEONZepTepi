@@ -7,15 +7,20 @@
 #include "Auxiliary/AuxStr.h"
 #include "Auxiliary/AuxDraw.h"
 #include "Auxiliary/AuxOpenGl.h"
-		
+
+#include "Components/Tab.h"
+#include "Input/MouseManager.h"
+#include "Components/BaseComponent.h"
 
 #ifndef CALLBACK 
 #define CALLBACK
 #endif
 
 //---------------Estruturas e Variaveis-------------------------//
-int Lista;
 
+MouseManager _mouseManager = MouseManager();
+
+int Lista;
 
 struct Cor{
 	float R;
@@ -116,14 +121,6 @@ struct Zoom{									//Zoom
 	float Corpo;
 	float Face;
 }Zoom;
-
-struct mouse{//informacoes sobre o mouse
-	int x;
-	int	y;
-	int	x_ant;
-	int	y_ant;
-	int b;
-}mouse;
 
 struct Morfo{				//Caracteristicas Morfologicas do corpo
 	char Nome[50];
@@ -335,22 +332,22 @@ void DesPolig3V(int Qual, struct Des3V Pol)
 	}
 }
 
-void Orelha(int x,int y,const char *nome,char *atual){
-	int dx=100,dy=20;//tamanho da barra
-	int x1,x2,y1,y2;//coordenadas auxilares da Orelha
+//FindAgain
 
-	x1=x;
-	y1=y;
-	x2=x+dx;
-	y2=y+dy;
-	
-	if(!strcmp(nome,atual)) glColor3f(0 ,0, 0);
-	else{
-		glColor3f(0.55 ,0.55, 0.55);
-		if((mouse.x>x1)&&(mouse.x<x2)&&(mouse.y>y1)&&(mouse.y<y2)&&(mouse.b))
-			strcpy(atual,nome);
+void Orelha(int x, int y, const char *nome, char *atual)
+{
+	Tab tab = Tab(x, y, nome);
+
+	bool isCurrent = strcmp(nome, atual) == 0;
+
+	tab.Draw(isCurrent);
+
+	bool isClicked = tab.GetIsClicked(_mouseManager);
+
+	if (isClicked)
+	{
+		strcpy(atual, nome);
 	}
-	AuxDraw::DrawText(x+5,y+5,20,nome);
 }
 
 void CopiaCor(struct Cor *C1,struct Cor C2){
@@ -466,7 +463,26 @@ void TabCor(int x, int y,const char *nome, struct Cor *CorDestino, struct Palhet
 		        glVertex2f(x+37+(45*i),y+42+60);               
 		glEnd();
 
-		if((mouse.x>x+10+(45*i))&&(mouse.x<(x+45+(45*i)))&&(mouse.y>(y+30+60))&&(mouse.y<y+50+60)&&(mouse.b)){
+		//(mouse.x>x+10+(45*i))&&
+		//(mouse.x<(x+45+(45*i)))&&
+		//(mouse.y>(y+30+60))&&
+		//(mouse.y<y+50+60)&&
+		//(mouse.b)
+		
+		int a_x = x+10+(45*i);
+		int a_y = y+30+60;
+		
+		int a_d_x = 35;
+		int a_d_y = 20;
+		
+		bool isSelected =
+			BaseComponent::
+				IsClicked(
+					a_x, a_y, a_d_x, a_d_y, _mouseManager
+				);
+		
+		if(isSelected)
+		{
 			P[i].Quant=1;
 			if(i!=0) P[0].Quant=0;
 			if(i!=1) P[1].Quant=0;
@@ -519,8 +535,21 @@ void TabCor(int x, int y,const char *nome, struct Cor *CorDestino, struct Palhet
 		glEnd();
 	
 		
-
-		if((mouse.x>x+10+(45*i))&&(mouse.x<(x+45+(45*i)))&&(mouse.y>(y+60))&&(mouse.y<y+80)&&(mouse.b)){
+		// (mouse.x>x+10+(45*i))&&
+		// (mouse.x<(x+45+(45*i)))&&
+		// (mouse.y>(y+60))&&
+		// (mouse.y<y+80)&&(mouse.b)
+		
+		a_y = y+60;
+		
+		isSelected =
+			BaseComponent::
+				IsClicked(
+					a_x, a_y, a_d_x, a_d_y, _mouseManager
+				);
+			
+		if(isSelected)
+		{
 			P[i].Quant+=1;
 		}
 
@@ -554,8 +583,23 @@ void TabCor(int x, int y,const char *nome, struct Cor *CorDestino, struct Palhet
 		        glVertex2f(x+37+(45*i),y+102-60);
 		        glVertex2f(x+37+(45*i),y+98-60);               
 		glEnd();
-
-		if((mouse.x>x+10+(45*i))&&(mouse.x<(x+45+(45*i)))&&(mouse.y>(y+90-60))&&(mouse.y<y+110-60)&&(mouse.b)){
+		
+		// (mouse.x>x+10+(45*i))&&
+		// (mouse.x<(x+45+(45*i)))&&
+		// (mouse.y>(y+90-60))&&
+		// (mouse.y<y+110-60)&&
+		// (mouse.b)
+		
+		a_y = y+90-60;
+		
+		isSelected =
+			BaseComponent::
+				IsClicked(
+					a_x, a_y, a_d_x, a_d_y, _mouseManager
+				);
+			
+		if(isSelected)
+		{
 			P[i].Quant-=1;
 			if(P[i].Quant<0) P[i].Quant=0;
 		}
@@ -574,7 +618,20 @@ void Botao(int x,int y,const char *s, char *f){
 	
 	AuxDraw::DrawText(x+10,y+20,20,s);
 
-	if((mouse.x>x)&&(mouse.x<x+100)&&(mouse.y>y)&&(mouse.y<y+50)&&(mouse.b)){
+	// (mouse.x>x)&&
+	// (mouse.x<x+100)&&
+	// (mouse.y>y)&&
+	// (mouse.y<y+50)&&
+	// (mouse.b)
+	
+	int d_x = 100;
+	int d_y = 50;
+	
+	bool isSelected =
+		BaseComponent::IsClicked(x, y, d_x, d_y, _mouseManager);
+	
+	if(isSelected)
+	{
 		strcpy(f,s);
 	}
 }
@@ -1095,17 +1152,48 @@ void Seletor(int x,int y,int *Dado,const char *s){
 		glVertex2f(x+80,y+32);
 		glVertex2f(x+80,y+12);                           
 	glEnd();
-
-	if((mouse.x>x+20)&&(mouse.x<x+40)&&(mouse.y>y+10)&&(mouse.y<y+30)&&(mouse.b)){
+	
+	int a_x = x+20;
+	int a_y = y+10;
+	
+	int a_d_x = 20;
+	int a_d_y = 20;
+	
+	//(mouse.x>x+20)&
+	//&(mouse.x<x+40)&&
+	//(mouse.y>y+10)&&
+	//(mouse.y<y+30)&&
+	//(mouse.b)
+	
+	bool isSelected =
+		BaseComponent::
+			IsClicked(a_x, a_y, a_d_x, a_d_y, _mouseManager);
+	
+	if(isSelected)
+	{
 		*Dado=1;
 	}
 
-	if((mouse.x>x+60)&&(mouse.x<x+80)&&(mouse.y>y+10)&&(mouse.y<y+30)&&(mouse.b)){
+	//(mouse.x>x+60)&&
+	//(mouse.x<x+80)&&
+	//(mouse.y>y+10)&
+	//&(mouse.y<y+30)&&(mouse.b)
+	
+	a_x = x+60;
+	
+	isSelected =
+		BaseComponent::
+			IsClicked(a_x, a_y, a_d_x, a_d_y, _mouseManager);
+	
+	if(isSelected)
+	{
 		*Dado=0;
 	}
 }
 
-float Barra(int x,int y,int *p,const char *s){//cordenadas da barra
+float Barra(int x,int y,int *p,const char *s)
+{
+	//cordenadas da barra
 	int dx=100,dy=-7;//tamanho da barra
 	int dbx=10,dby=-3;//tamanho do botao
 	int x1,x2,y1,y2;//coordenadas auxilares do botao
@@ -1117,8 +1205,31 @@ float Barra(int x,int y,int *p,const char *s){//cordenadas da barra
 
 	AuxDraw::DrawText(x,y+10,20,s);
 
-    if((mouse.x>x)&&(mouse.x<(x+dx))&&(mouse.y>(y+dy))&&(mouse.y<y-dy)&&(mouse.b)){//Botao da Barra
-		*p=mouse.x-(x+(dx/2));
+	// (mouse.x>x)&&
+	// (mouse.x<(x+dx))&&
+	// (mouse.y>(y+dy))&&
+	// (mouse.y<y-dy)&&
+	// (mouse.b)
+	
+	//Botao da Barra
+	
+	int a_x = x;
+	int a_y = y+dy;
+	
+	int a_d_x = dx;
+	int a_d_y = - 2 * dy;
+	
+	bool isSelected =
+		BaseComponent::
+			IsClicked(a_x, a_y, a_d_x, a_d_y, _mouseManager);
+	
+    if(isSelected)
+    {
+    	float * position = _mouseManager.GetPosition();
+    	
+    	float mouse_x = position[0];
+    	
+		*p = mouse_x-(x+(dx/2));
 	}
 
 	if(*p>50)  *p=50;//atualizando variaveis
@@ -1455,31 +1566,50 @@ void CorZero(){
 	}
 }
 
-void MoveMouseBotaoPressionado(int x,int y){
-    mouse.x_ant=mouse.x;
-	mouse.y_ant=mouse.y;
-	mouse.x=x;
-	mouse.y=(Janela.y-y);
+void MoveMouseBotaoPressionado(int x, int y)
+{
+	// mouse.x_ant=mouse.x;
+	// mouse.y_ant=mouse.y;
+	// mouse.x=x;
+	// mouse.y=(Janela.y-y);
+	
+	int inverse_y = Janela.y-y;
+	
+	_mouseManager.UpdatePosition(x, inverse_y);
+	
 	glutPostRedisplay();
 }
 
-void MoveMouse(int x,int y){
-    mouse.x_ant=mouse.x;
-	mouse.y_ant=mouse.y;
-	mouse.x=x;
-	mouse.y=(Janela.y-y);
+void MoveMouse(int x,int y)
+{
+	// mouse.x_ant=mouse.x;
+	// mouse.y_ant=mouse.y;
+	// mouse.x=x;
+	// mouse.y=(Janela.y-y);
+	
+	int inverse_y = Janela.y-y;
+	
+	_mouseManager.UpdatePosition(x, inverse_y);
+	
 	glutPostRedisplay();
 }
 
-void GerenciaMouse(int button, int state, int x, int y){		
-    if (button == GLUT_LEFT_BUTTON)
-         if (state == GLUT_DOWN) 
-			mouse.b=1;
-		 else mouse.b=0;
+void GerenciaMouse(int button, int state, int x, int y)
+{		
+	bool isLeftButton = button == GLUT_LEFT_BUTTON;
+	
+    if (isLeftButton)
+    {
+    	bool isDown = state == GLUT_DOWN;
+    	
+    	_mouseManager.SetIsLeftClicked(isDown);
+    }
+         
 	glutPostRedisplay();
 }
 
-void AlteraTamanhoJanela(GLsizei L, GLsizei A){
+void AlteraTamanhoJanela(GLsizei L, GLsizei A)
+{
      if(A == 0) A = 1;
 	 if(L == 0) L = 1;
      glViewport(0, 0, L, A);
