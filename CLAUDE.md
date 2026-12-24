@@ -7,8 +7,8 @@ Starting point for Claude to work on this project. The details are in `Docs/`.
 Facts, unless marked:
 - It is a program for creating 2D avatars, the author's undergraduate thesis, completed in February 2004 under the name Sistema de Corpos Virtuais (Virtual Bodies System). The user adjusts the parts of the body, such as height, muscles, fat, face, skin, hair and clothes, and the program interpolates the vertices of each part between extreme versions. The configurations are saved in XML.
 - Its proposal was already PANTHEON's: a standard description of the avatar, usable in any virtual environment. This project is the origin of the PANTHEON system, whose programs carry the PANTHEON name in front.
-- It is written in C++, with the old OpenGL, GLU and GLUT, and runs on Windows and Linux. All the code is in `main.cpp`, which came from `CV14.c`, the last version of the main line, from September 2004.
-- The code reflects how the author worked in 2004, and the rules of this file, how he works today.
+- It is written in C++, with the old OpenGL, GLU and GLUT, and runs on Windows and Linux. The code is in `src/`. `main.cpp` came from `CV14.c`, the last version of the main line, from September 2004, and is being divided into classes.
+- `main.cpp` reflects how the author worked in 2004. The new classes and the rules of this file reflect how he works today.
 - The author works alone on the project.
 - `CVComunicador4.c`, the most recent version, from October 2004, is a multiplayer prototype (strong hypothesis). Its code stays in the original material and may be reused later (decision).
 
@@ -19,7 +19,20 @@ Decisions, unless marked:
 2. Create the documentation in the style of PANTHEON's, with only the caveats that are fundamental for the transition.
 3. Leave in the working folder only the content of the repository and what the documentation needs.
 4. Make the original code run again, with only the minimal changes it needs (done; see Current state).
-5. Refactor all the code in C++, with the division into classes in the style of PANTHEON (started).
+5. Refactor all the code in C++, with the division into classes in the style of PANTHEON (in progress).
+   - The goal is to empty `main.cpp`. In the end there should be almost no structs: each class keeps its own data, and there are many classes, with low coupling and a lot of reuse.
+   - In this phase, speed comes before finish. First the code goes to a class related to what it does, and the improvements come later.
+   - Global data does not go to a file of global data: each piece moves to the class it belongs to.
+   - The stages, from the easiest to the hardest:
+     1. Drawing of the scenery (done).
+     2. Auxiliary drawing functions (done).
+     3. Strings (done).
+     4. Interface components (in progress).
+     5. Reading and writing of the files.
+     6. Functions and data of the colors.
+     7. Functions and data of the polygons.
+     8. Classes that manage sets of related polygons.
+     9. Classes that manage the representations of the avatar.
 6. Adapt the program to PANTHEON's current notation.
 7. Remake the program to run in the browser.
 
@@ -27,7 +40,7 @@ Decisions, unless marked:
 
 - The repository is `expn-pi/PANTHEONZepTepi`, on GitHub, and is public.
 - The complete original material, with all the versions, the source art, the references of the time and the thesis, is kept by the author, outside the repository. When Claude needs it, it asks him where it is.
-- The rules came from the PANTHEON and PANTHEONServer projects.
+- The rules came from the PANTHEON and PANTHEONServer projects, and several of those about C++ came from ThisIsLogic, the author's game in Unreal.
 
 On claude.ai, this project has a Claude project of its own.
 
@@ -55,18 +68,25 @@ On claude.ai, this project has a Claude project of its own.
 
 Decisions, unless marked:
 - Edit files, commit, push or open pull requests only with the author's permission, given in the same message. Claude may ask for that permission when it saves a lot of work.
-- Work through pull requests, from a separate clone of the GitHub repository, never in the author's working folder. One pull request per conversation, which gathers several changes. Claude commits only when the author is going to test, because that is how the code reaches his folder.
+- There are two ways of working, and the author chooses at the start of the conversation:
+  - **Pull request**, the default when he does not say anything. Claude works in a separate clone of the GitHub repository, with one pull request per conversation, which gathers several changes, and commits only when the author is going to test, because that is how the code reaches his folder. It suits the parts that already have a model to follow.
+  - **In the author's folder**, only when he asks. Claude changes the files directly there, without committing. The author tests, changes whatever he wants along the way and makes the commits. It suits the parts that do not have a model yet.
+- In the author's folder, each step is discussed first: Claude describes what it will do, the author gives his opinion, and only then does Claude make the change. The next step starts when the author says that the previous one is over, without Claude asking.
+- If doubts remain, Claude decides on its own only when the author tells it to proceed as it considers most suitable.
+- Before changing a file in the author's folder, Claude reads it as it is at that moment, because the author may have changed it.
 - The author merges with Squash and merge. Each pull request becomes a single commit on `main`, whose message is the pull request's title and description, through a repository setting.
 - To test before the merge, the author switches his working folder to the pull request's branch in TortoiseGit (Fetch, then Switch/Checkout) and builds it in Rider.
-- The author's working folder may be linked to the conversation. Claude may read it, to see his current work or the state of git, but may not write to it.
-- Before a task starts, the author's own work must be committed and pushed, so that Claude's changes never mix with his.
+- The author's working folder may be linked to the conversation. Claude may read it, to see his current work or the state of git, but writes to it only when he chooses that way of working.
+- In a pull request, the author's own work must be committed and pushed before the task starts, so that it does not mix with Claude's.
 - Change only what the task asks for. When Claude finds names with typos, it points them out and asks before fixing them.
 - Documentation changes (`CLAUDE.md` and `Docs/`) go in the last commit, at the end of the conversation, only once, since decisions often change along the way. What the next changes will soon make outdated stays out of it. Before writing, Claude shows the Portuguese translation of what it will change, one file at a time.
 - Git versions only what the program needs to run, through a list of allowed files in `.gitignore`. Every new file or folder in the root must be added to that list (see `Docs/Git.md`).
 - Line endings are LF in the repository and CRLF on the author's disk, converted by his git (fact; see `Docs/Git.md`).
 - In Claude's sessions, GitHub answers only through its REST API: `gh auth status` reports the token as invalid, and GraphQL, which `gh pr create` uses, is refused. So pull requests are opened, read and updated with `gh api repos/expn-pi/PANTHEONZepTepi/pulls` (fact).
-- To test the program, Claude builds it on the Linux of its own session, with the command in `Docs/Build.md`, and runs it on a virtual screen (fact).
-- Claude tests within a reasonable limit. At each change, it goes through the interface once, in a build with AddressSanitizer, which reports writes past the end of a variable: these errors may appear only on the author's computer, because Visual C++ arranges the memory in another way (fact). It compares the drawings with those of the previous version only when the change affects them or the saved files.
+- Claude does not waste tokens: it reads only what the task asks for, and does not make surveys that the author did not ask for.
+- In simple changes, such as moving a function to a class, Claude neither builds nor tests. The author does that in Rider.
+- In a pull request, Claude builds the program once before the push, on the Linux of its own session, with the command in `Docs/Build.md`. If the change affects the drawings, it compares the images with those of the previous version, on a virtual screen, also once.
+- Any test beyond that is agreed with the author first.
 
 ## Commit messages
 
@@ -88,6 +108,7 @@ Decisions:
 
 Decisions, unless marked:
 - The original code does not follow these principles. They apply from the refactoring of phase 5 on.
+- For new code, the model is the classes in `src/Components/` and `src/Input/`, never `main.cpp`. Claude tends to keep the style of the code it is changing, and here the goal is precisely to leave that style behind.
 - Maintainability over performance. Above several of the other rules, the system values low coupling, in the sense of being simple for a person to understand and change: the classes have few links between them, and the class diagram must be readable without many crossing lines. High cohesion: each class owns its domain and its rules.
 - Exceptions, which many classes may know:
   - data transport classes, which know, at worst, a few classes, which also have few connections;
@@ -100,7 +121,8 @@ Decisions, unless marked:
 - A class's methods may have an implicit order of use; do not add handling for misuse.
 - Derived data, such as flags, is precomputed right after the processing that produces it, and kept in sync, instead of being computed on demand, not even in the getter.
 - Each class keeps control of its own data and does the work on it. A common pattern: tell a class to compute, then collect its results through its getters, as each one is needed. The results of a class are collected by the class that holds it as a field, which passes them on to the others that need them; the helper classes of the same owner do not know each other. The exception is a lot of data, when the class can be treated as a data transport class; when in doubt, ask the author. Getters of collections preferably return copies.
-- Calls go down, events go up: a class calls the objects it holds directly, their getters included; a part does not know who holds it, and notifies it through an event. Events and asynchronous methods are used only where they are needed.
+- The data and the work on it stay together. The alternative of a struct with the data and a class without data that works on it was rejected. A polygon, for example, keeps its vertices and its color, and draws itself.
+- A class calls the objects it holds directly. A part does not know who holds it, and only answers when asked. For now, the program does not use events.
 - Singletons are welcome, mainly to save processing, in shared managers.
 - Inheritance: a base class has only what all its subclasses use; what only some of them need goes to an object they hold. When a base class needs something that each subclass decides, it asks for it through a virtual method (Template Method) instead of keeping a copy that the subclasses push to it.
 - The same method name in different classes is welcome; for example, every method along a path that carries data down a hierarchy can share the name.
@@ -109,6 +131,17 @@ Decisions, unless marked:
 - Stateless helpers are classes with static methods only, with the `Aux` prefix (such as `AuxString`).
 - No method chaining: calls made on the result of the previous call, or methods that return the object itself so that calls can be strung together.
 - The author renames and refactors at every small change, and tests the implementations often (fact).
+
+### Interface components
+
+Decisions, unless marked:
+- Each component inherits from `BaseComponent`, which tests whether an area was clicked.
+- It keeps its own position, size, text and value, and draws itself.
+- When a component has a value, the component is what keeps it, and whoever uses the component reads the value through a getter. If the value can also change from outside, as when a file is opened, the component has a setter.
+- The names and the types depend on each component. `Toggle`, for example, has `GetIsOn` and `SetIsOn`. `TabsSelector` can only be read, with `GetIsCurrent`. `Button` keeps no value, and only says whether it was clicked.
+- A group of components is kept by one class, as `TabsSelector` does with the tabs.
+- A function in `main.cpp` may serve as a temporary link to a component, until the class that will keep it exists.
+- The position and the size should move to `BaseComponent`, and its methods should stop being static (hypothesis). The doubt is in the components with more than one click area, such as `Toggle`.
 
 ## Code style
 
@@ -139,23 +172,55 @@ Decisions, unless marked:
 - Few comments. Section comments group the methods by subject, with spaces after the `//` marking the level (`// Login`, `//      Local Login`).
 - One class per file, with the same name. Enumerators and structs go in files apart from the classes; they may share a file with each other.
 - Enumerators never go inside classes or their files. Those used by very different areas live in a file of their own, grouped by subject.
-- Large classes group their members in `#pragma region` and `#pragma endregion` blocks, as a navigation aid: `Attributes`, `PublicMethods`, `ProtectedMethods` and `PrivateMethods`, in this order. A region is worth it only when its part of the class already has a lot of code; a part with about three methods or fewer needs none, since the methods fold on their own. Visual C++, Clang and GCC ignore these lines (fact). Whether Rider folds these regions is still to be confirmed (see `Docs/Pending.md`).
+- Large classes group their members in `#pragma region` and `#pragma endregion` blocks, as a navigation aid: `Attributes`, `PublicMethods`, `ProtectedMethods` and `PrivateMethods`, in this order. A region is worth it only when its part of the class already has a lot of code; a part with about three methods or fewer needs none, since the methods fold on their own. Rider folds these regions, and Visual C++, Clang and GCC ignore the lines (fact).
 - Prefixes with a fixed meaning: `Abstract*` for abstract classes, `I*` for interfaces (classes with only pure virtual methods) and `Aux*` for static helpers.
 - Getters and setters are methods: `GetX()` and `SetX()`, and `GetIsX()` for booleans.
-- Success and a value come back together in a `std::pair<bool, T>`.
-- Event managers (`*EventsManager`, singletons) keep the events in `_on...` fields, with `std::function` in place of PANTHEON's `UnityEvent`, and expose them through `AddOn...Listener` and `Set...` methods.
 - Factories (`*Factory`) choose the implementation by the platform or by the configuration, and abstract classes generalize the variations by platform, such as Windows and the browser.
 - A method that logs starts with a local `bool isDebug = false;`, and its log calls go inside `if (isDebug)`, so that the logs of each method can be turned on one by one. Log messages start with the class name. Every `isDebug` goes back to `false` before a published version.
-- Lines have at most 66 columns, the width of the line `//---------------Estruturas e Variaveis-------------------------//` at the start of `main.cpp`. Claude breaks the lines of the code it writes at that limit. The rules on where to break come from PANTHEON and are still to be brought here (see `Docs/Pending.md`).
 - At first, each class lives only in its `.h`. Later, whether it is worth separating the code that usually goes in `.cpp` files is still to be decided (see `Docs/Pending.md`).
 - `public:` and `private:` are indented inside the class, and the members one level further in, as in the author's Unreal project.
+
+#### Line breaks
+
+Decisions:
+- Lines have at most 66 columns. Each tab counts as 4, and the parameter names that Rider shows inside the calls also count. Method declarations go up to 59.
+- When a line does not fit, it breaks as early as possible: after the `=`, after the `->`, the `.` or the `::`, and after the `(`, in this order, until the rest fits. It never breaks after `this->` or `std::`.
+- The arguments are grouped, as many as fit on each line. In a declaration, the first break may come after the return type.
+- The `{`, the `}` and the `)` that closes a broken call stay alone on the line.
+- Claude does not join lines that the author broke.
+
+#### Format and names
+
+Decisions:
+- The `*` and the `&` stay next to the type, as in: `float* position`.
+- An object is created with the equals sign, as in: `Tab tab = Tab(x, y, name);`
+- The name of a coordinate ends with the axis, separated by a `_`, as in: `mouse_x` and `tab_y`. It is an exception to `camelCase`.
+- Comments go on a line of their own, above the code.
+- Includes come in groups separated by a blank line and, in each group, from the shortest to the longest.
+
+#### C++ pitfalls
+
+Decisions, unless marked:
+- The language is C++20.
+- An object is copied when it is passed, assigned or gone through in a loop, and not referenced as in C# (fact). When the original is going to change, or when something keeps its address, `&` is needed, as in: `Tab& tab`.
+- A method never returns the address of a local variable.
+- A subclass does not repeat the name of a method of the base class, except to override it. C++ hides the base's method, almost always without a warning (fact).
+- A local variable gets an initial value only if some path of the code can read it before it is assigned.
+- A method that may have no result returns a `std::optional<T>`.
+
+## Gender, instead of sex
+
+Decisions, unless marked:
+- The trait that the original program calls Sexo is now called gender, as in PANTHEON. The change is made little by little, in the whole project. The interface already shows Genero, but the code and the XML files still have the old name (fact; see `Docs/Pending.md`, item 17).
+- Claude continues this change whenever it is opportune, such as when a task touches a part that has the old name, and helps the author to change the XML files.
+- The documentation always says gender. The only exception is data that still has the old name: the text uses the name it has at the moment, and makes clear that it will be migrated, as in: the `sexo` attribute, which will be renamed.
 
 ## Author's environment
 
 Facts, unless marked:
 - Windows, with Rider, which works with C++ projects in `.sln` and `.vcxproj`. Those project files stay out of git.
 - The GLUT in use is freeglut 3.8.0, which accepts the same code as the original GLUT, with one exception: it requires `glutInit` before the other functions (fact). It and the Rider project live in the root, out of git (see `Docs/Build.md`).
-- Git through TortoiseGit, on `main`. Claude's work arrives as pull requests.
+- Git through TortoiseGit, on `main`.
 - Tests are manual: the author builds and runs the program. There are no automated tests.
 
 ## Documentation
@@ -165,20 +230,19 @@ Facts, unless marked:
 | `README.md` | The presentation of the program, for visitors |
 | `LICENSE` and `NOTICE` | The MIT license, and the notice of `tess.c`, where the tessellation callbacks come from |
 | `Docs/Build.md` | How the Rider project and freeglut are set up, and how to build on Linux |
-| `Docs/Git.md` | What is versioned, line endings and the history of the repository |
+| `Docs/Git.md` | What is versioned, and line endings |
 | `Docs/Pending.md` | Pending items |
 
 Rules of the README (decisions):
 - It does not repeat what PANTHEON's README already says. In each part, the first mention of PANTHEON is a link, except in the name of this program.
-- "Sex" translates what the program and the XML call Sexo, and "gender" is about the trait itself, as in PANTHEON.
 
-## Current state (2026-12-22)
+## Current state (2026-12-24)
 
 Facts, unless marked:
 - The repository is public, and has the program, the documentation, the README and two example avatars (see `Docs/Git.md`).
-- The original code was converted to C++, and builds in Rider and on Linux, with freeglut.
+- The original code was converted to C++ and is being divided into classes, in stage 4 of phase 5 (see Plan). The components that are missing are in `Docs/Pending.md`.
 - The known bugs of the original code are in `Docs/Pending.md`, with the other pending items.
-- Out of git, the working folder keeps the other avatar XML files, in `Arquivos`, which serve for tests (decision), the source art, in `Transicao` and `TransicoH`, freeglut and the Rider project, with what the build generates.
+- What stays only in the working folder, out of git, is in `Docs/Git.md`.
 
 ## Maintaining this file
 

@@ -4,12 +4,16 @@
 #include <string.h>	
 
 #include "Drawing/Scenery.h"
+
 #include "Auxiliary/AuxStr.h"
 #include "Auxiliary/AuxDraw.h"
 #include "Auxiliary/AuxOpenGl.h"
 
-#include "Components/Tab.h"
 #include "Input/MouseManager.h"
+
+#include "Components/Button.h"
+#include "Components/Toggle.h"
+#include "Components/TabsSelector.h"
 #include "Components/BaseComponent.h"
 
 #ifndef CALLBACK 
@@ -19,6 +23,12 @@
 //---------------Estruturas e Variaveis-------------------------//
 
 MouseManager _mouseManager = MouseManager();
+
+TabsSelector _tabsSelector = TabsSelector();
+
+Toggle _genderToggle = Toggle(100, 275, "Genero", false);
+Toggle _baldToggle = Toggle(480, 220, "Careca", false);
+Toggle _nakedToggle = Toggle(100, 275, "Pelado(a)", true);
 
 int Lista;
 
@@ -175,7 +185,6 @@ struct Janela{										//Variaveis da Janela
 
 
 
-char Grupo[20];									//Grupo a ser trabalhado, (Mudanca de Tela)
 char Funcao[10];								//Funcao a ser execultada, (cliques de botao)
 
 double M[100000][3];									//Deposito para desenhos
@@ -333,22 +342,6 @@ void DesPolig3V(int Qual, struct Des3V Pol)
 }
 
 //FindAgain
-
-void Orelha(int x, int y, const char *nome, char *atual)
-{
-	Tab tab = Tab(x, y, nome);
-
-	bool isCurrent = strcmp(nome, atual) == 0;
-
-	tab.Draw(isCurrent);
-
-	bool isClicked = tab.GetIsClicked(_mouseManager);
-
-	if (isClicked)
-	{
-		strcpy(atual, nome);
-	}
-}
 
 void CopiaCor(struct Cor *C1,struct Cor C2){
 	(*C1).R=C2.R;
@@ -607,36 +600,24 @@ void TabCor(int x, int y,const char *nome, struct Cor *CorDestino, struct Palhet
 	}
 }
 
-void Botao(int x,int y,const char *s, char *f){
-	int dx=100,dy=-7;//tamanho da barra
+void CreateAndRunButton(
+	int x, int y, const char *buttonName, char *actionName
+)
+{
+	Button button = Button(x, y, buttonName);
 
-	glColor3f(0.8,0.8,0.8);//Barra Trazeira
+	button.Draw();
 
-	AuxDraw::DrawEllipse(x,y+20);
+	bool isClicked = button.GetIsClicked(_mouseManager);
 
-	glColor3f(0,0,0);
-	
-	AuxDraw::DrawText(x+10,y+20,20,s);
-
-	// (mouse.x>x)&&
-	// (mouse.x<x+100)&&
-	// (mouse.y>y)&&
-	// (mouse.y<y+50)&&
-	// (mouse.b)
-	
-	int d_x = 100;
-	int d_y = 50;
-	
-	bool isSelected =
-		BaseComponent::IsClicked(x, y, d_x, d_y, _mouseManager);
-	
-	if(isSelected)
+	if (isClicked)
 	{
-		strcpy(f,s);
+		strcpy(actionName, buttonName);
 	}
 }
 
-void Salvar(char *Nome, char *s){ //Salva as configuracoes do usuario
+//Salva as configuracoes do usuario
+void Salvar(char *Nome, char *s){ 
 	
 	FILE *arq;									
 	const char *Extencao=".xml";
@@ -1040,7 +1021,7 @@ void TeclasEspeciais(int key, int x, int y){
 
 void GerenciaTeclado(unsigned char key, int x, int y){
 	int tamanho=strlen(Morfo.Nome);
-	if(!strcmp("Corpo-Virtual",Grupo)){
+	if(_tabsSelector.GetIsCurrent("Corpo-Virtual")){
 		if(key==8){
 			if(tamanho) Morfo.Nome[tamanho-1]='\0';
 		}
@@ -1075,8 +1056,8 @@ void Arquivo(char *s){
 			glVertex2f(x+100,y);
 		glEnd();
 		Leitura(x,y,15,Morfo.Nome);
-		Botao(x,y+60,"Abrir",Funcao);
-		Botao(x,y-10,"Cancela",Funcao);
+		CreateAndRunButton(x,y+60,"Abrir",Funcao);
+		CreateAndRunButton(x,y-10,"Cancela",Funcao);
 		if(!strcmp(Funcao,"Abrir")) Abrir(Morfo.Nome,s);
 		if(!strcmp(Funcao,"Cancela")) strcpy(s,"");
 	}
@@ -1101,93 +1082,10 @@ void Arquivo(char *s){
 			glVertex2f(x+100,y);
 		glEnd();
 		Leitura(x,y,15,Morfo.Nome);
-		Botao(x,y+60,"Salvar",Funcao);
-		Botao(x,y-10,"Cancela",Funcao);
+		CreateAndRunButton(x,y+60,"Salvar",Funcao);
+		CreateAndRunButton(x,y-10,"Cancela",Funcao);
 		if(!strcmp(Funcao,"Salvar")) Salvar(Morfo.Nome,s);
 		if(!strcmp(Funcao,"Cancela")) strcpy(s,"");
-	}
-}
-
-void Seletor(int x,int y,int *Dado,const char *s){
-	int dx=100,dy=-7;//tamanho da barra
-
-	glColor3f(0.8,0.8,0.8);//Barra Trazeira
-	
-	AuxDraw::DrawEllipse(x,y+27);
-
-	glColor3f(0,0,0);
-	
-	AuxDraw::DrawText(x+10,y+40,20,s);
-
-	if(*Dado==1) glColor3f(0.3,0.3,0.3);
-	else glColor3f(0.8,0.8,0.8);
-
-	glBegin(GL_POLYGON);
-		glVertex2f(x+20,y+12);
-		glVertex2f(x+20,y+32);
-		glVertex2f(x+40,y+32);
-		glVertex2f(x+40,y+12);                           
-	glEnd();
-	glColor3f(0,0,0);
-	glBegin(GL_LINE_LOOP);
-		glVertex2f(x+20,y+12);
-		glVertex2f(x+20,y+32);
-		glVertex2f(x+40,y+32);
-		glVertex2f(x+40,y+12);                           
-	glEnd();
-
-	if(*Dado==0) glColor3f(0.3,0.3,0.3);
-	else glColor3f(0.8,0.8,0.8);
-
-	glBegin(GL_POLYGON);
-		glVertex2f(x+60,y+12);
-		glVertex2f(x+60,y+32);
-		glVertex2f(x+80,y+32);
-		glVertex2f(x+80,y+12);                           
-	glEnd();
-	glColor3f(0,0,0);
-	glBegin(GL_LINE_LOOP);
-		glVertex2f(x+60,y+12);
-		glVertex2f(x+60,y+32);
-		glVertex2f(x+80,y+32);
-		glVertex2f(x+80,y+12);                           
-	glEnd();
-	
-	int a_x = x+20;
-	int a_y = y+10;
-	
-	int a_d_x = 20;
-	int a_d_y = 20;
-	
-	//(mouse.x>x+20)&
-	//&(mouse.x<x+40)&&
-	//(mouse.y>y+10)&&
-	//(mouse.y<y+30)&&
-	//(mouse.b)
-	
-	bool isSelected =
-		BaseComponent::
-			IsClicked(a_x, a_y, a_d_x, a_d_y, _mouseManager);
-	
-	if(isSelected)
-	{
-		*Dado=1;
-	}
-
-	//(mouse.x>x+60)&&
-	//(mouse.x<x+80)&&
-	//(mouse.y>y+10)&
-	//&(mouse.y<y+30)&&(mouse.b)
-	
-	a_x = x+60;
-	
-	isSelected =
-		BaseComponent::
-			IsClicked(a_x, a_y, a_d_x, a_d_y, _mouseManager);
-	
-	if(isSelected)
-	{
-		*Dado=0;
 	}
 }
 
@@ -1429,31 +1327,49 @@ void Importa2V(struct Des2V Lista[], const char *nome){	//importa de arquivos, g
 	}
 }
 
-void Importa3V(struct Des3V Lista[], const char *nome){
+void Importa3V(struct Des3V Lista[], const char *nome)
+{
+	//seletor de sinalizador
+	int i;
+	//Contador de vertices do poligono
+	int j;
+	//Ajuste para QT de Algarismos
+	int casas;											
+	//figura corrente
+	int figura;
+	//numero do arquivo corrente
+	int nArq=0,nV1,nV2,nV3;
+	//Tipo de vertice atual e anterior
+	int TVert,TVertAnt;									
 
-	int i;												//seletor de sinalizador
-	int j;												//Contador de vertices do poligono
-	int casas;											//Ajuste para QT de Algarismos
-	int figura;											//figura corrente
-	int nArq=0,nV1,nV2,nV3;								//numero do arquivo corrente
-	int TVert,TVertAnt;									//Tipo de vertice atual e anterior
-
-	//sinalizadores: no, intercecao, novo poligono, curva fechada 0,1,2,3
-	static const char *simbo[]={"		*SHAPE_VERTEX_KNOT","		*SHAPE_VERTEX_INTE",
-						  "		*SHAPE_VERTEXCOUNT","		*SHAPE_CLOSED\n"};
+	//sinalizadores: no, intercecao,
+	//	novo poligono, curva fechada 0,1,2,3
+	static const char *simbo[]=
+	{
+		"		*SHAPE_VERTEX_KNOT",""
+		"		*SHAPE_VERTEX_INTE",
+		"		*SHAPE_VERTEXCOUNT",
+		"		*SHAPE_CLOSED\n"
+	};
 	
-	static const char *fim[]={"-1-1-1.ASE","0-1-1.ASE","1-1-1.ASE"//Finalizadores p/ arquivos 3V
-					   ,"-10-1.ASE", "00-1.ASE", "10-1.ASE"
-					   ,"-11-1.ASE", "01-1.ASE", "11-1.ASE"
-					   
-					   ,"-1-10.ASE","0-10.ASE","1-10.ASE"
-					   ,"-100.ASE", "000.ASE", "100.ASE"
-					   ,"-110.ASE", "010.ASE", "110.ASE"
+	//Finalizadores p/ arquivos 3V
+	static const char *fim[]=
+	{
+		"-1-1-1.ASE","0-1-1.ASE","1-1-1.ASE",
+	   "-10-1.ASE", "00-1.ASE", "10-1.ASE",
+	   "-11-1.ASE", "01-1.ASE", "11-1.ASE",
+	   
+	   "-1-10.ASE","0-10.ASE","1-10.ASE",
+	   "-100.ASE", "000.ASE", "100.ASE",
+	   "-110.ASE", "010.ASE", "110.ASE",
 
-					   ,"-1-11.ASE","0-11.ASE","1-11.ASE"
-					   ,"-101.ASE", "001.ASE", "101.ASE"
-					   ,"-111.ASE", "011.ASE", "111.ASE"};
-	FILE *arq;												//Auxiliares p/ leitura do arquivo
+	   "-1-11.ASE","0-11.ASE","1-11.ASE",
+	   "-101.ASE", "001.ASE", "101.ASE",
+	   "-111.ASE", "011.ASE", "111.ASE"
+	};
+	
+	//Auxiliares p/ leitura do arquivo
+	FILE *arq;												
 	//FILE *debug;//debug
 	char s[25],s2[10],s3[10];									
 	char limpo[100]="";
@@ -1479,15 +1395,18 @@ void Importa3V(struct Des3V Lista[], const char *nome){
 		TVert=0;
 		TVertAnt=1;
 		
-		nV3=nArq/9;						//Primeira e segunda e terceira vaiaveis
+		//Primeira e segunda e terceira vaiaveis
+		nV3=nArq/9;						
 		nV2=(nArq-(nV3*9))/3;														
 		nV1=(nArq-(nV3*9))-(nV2*3);
 
 		while(!(feof(arq))){
 		  	fgets(s,21,arq);
 			for(i=0;i<4;i++)
-				if(!strcmp(s,simbo[i])){
-					if(i==2){											//Comando mudanca de poligono
+				if(!strcmp(s,simbo[i]))
+				{
+					if(i==2)
+					{											//Comando mudanca de poligono
 						j=0;											//Recomeca a contagem
 						if(figura>-1){
 							Lista[figura].D.Tam[nV1].Tam[nV2].Tam[nV3].Sup=topo-1;//Seta Limite superior do poligono
@@ -1502,19 +1421,28 @@ void Importa3V(struct Des3V Lista[], const char *nome){
 						TVertAnt=1;
 						Lista[figura].D.Tam[nV1].Tam[nV2].Tam[nV3].Inf=topo;		//Seta Limite inferior do poligono
 						//fputs("comeco",debug);fputs("\n",debug);//debug
-					}else 
-						if(i==3){										//Comando de poligono fechado
+					}
+					else 
+						if(i==3)
+						{										//Comando de poligono fechado
 							if(nArq==0) Lista[figura+1].Fechado=1;		//A figura que vira e fechada
-						}else{
+						}
+						else
+						{
 							if(i==0) fgets(s2,4+casas,arq);				//limpa espaco entre as variaveis
 							if(i==1) fgets(s2,6+casas,arq);
-							fgets(s,8,arq);								//Captura x
-							if(s[0]=='-'){								//Ajusta caso negativo
+							
+							//Captura x
+							fgets(s,8,arq);		
+							
+							if(s[0]=='-')
+							{								//Ajusta caso negativo
 								fgets(s2,2,arq);
 								strcat(s,s2);
 							}
 							fgets(s2,9,arq);							//Captura y
-							if(s2[1]=='-'){								//Ajusta caso negativo
+							if(s2[1]=='-')
+							{								//Ajusta caso negativo
 								fgets(s3,2,arq);
 								strcat(s2,s3);
 							}
@@ -1694,6 +1622,11 @@ void Abrir(char *Nome,char *s){
 			sexo=texto[inicio];
 			if(sexo=='f') Morfo.Sexo=0;
 			else Morfo.Sexo=1;
+
+			bool isMan = Morfo.Sexo == 1;
+
+			_genderToggle.SetIsOn(isMan);
+
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1875,7 +1808,8 @@ void Abrir(char *Nome,char *s){
 
 			strcpy(aux1,"");
 		}
-		{//Cor dos Cabelos
+		//Cor dos Cabelos
+		{
 			AuxStr::Atributo(texto,"cabelos",aux1);
 
 			AuxStr::Atributo(aux1,"negros",aux2);
@@ -1896,7 +1830,8 @@ void Abrir(char *Nome,char *s){
 
 			strcpy(aux1,"");
 		}
-		{//Cor dos Olhos
+		//Cor dos Olhos
+		{
 			AuxStr::Atributo(texto,"olhos",aux1);
 
 			AuxStr::Atributo(aux1,"negros",aux2);
@@ -1914,11 +1849,12 @@ void Abrir(char *Nome,char *s){
 			AuxStr::Atributo(aux1,"castanhos",aux2);
 			P.Iris[3].Quant = atof(aux2);
 		}
-		
-		{//Associa Altura
+		//Associa Altura
+		{
 			Proporcao(Morfo.Altura.Valor,&Zoom.Corpo,&Zoom.Face);
 		}
-		{// Associa Fisico
+		// Associa Fisico
+		{
 			Associa2V(Mulher.Bracos, 4,m_tronco,g_tronco);
 			Associa2V(Mulher.Pernas,10,m_pernas,g_pernas);
 			Associa2V(Mulher.Pes    ,8,m_pernas,g_pernas);
@@ -1937,7 +1873,8 @@ void Abrir(char *Nome,char *s){
 
 			Associa2V(Homem.Cabeca, 5, Morfo.Queixo.Valor, g_face);
 		}
-		{//Associa Face
+		//Associa Face
+		{
 			Associa2V(Mulher.Cabeca, 5, Morfo.Queixo.Valor, g_face);
 			Associa2V(Mulher.Boca,   9, Morfo.TamBoca.Valor, Morfo.LarBoca.Valor);
 			Associa3V(Mulher.Nariz,  6, Morfo.TamNariz.Valor, Morfo.LarNariz.Valor, Morfo.IncNariz.Valor);
@@ -1948,14 +1885,17 @@ void Abrir(char *Nome,char *s){
 			Associa3V(Homem.Nariz,  6, Morfo.TamNariz.Valor, Morfo.LarNariz.Valor, Morfo.IncNariz.Valor);
 			Associa2V(Homem.Olhos, 12, Morfo.TamOlhos.Valor, Morfo.IncOlhos.Valor);
 		}
-		{//Associa Cabelos
+		//Associa Cabelos
+		{
+			
 			Associa2V(CabeloFem.Cabelot, 3,Morfo.TamCabelo.Valor, Morfo.OndCabelo.Valor);
 			Associa2V(CabeloFem.Cabelof, 5,Morfo.TamCabelo.Valor, Morfo.OndCabelo.Valor);
 		}{
 			Associa2V(CabeloMasc.Cabelot, 3,Morfo.TamCabelo.Valor, Morfo.OndCabelo.Valor);
 			Associa2V(CabeloMasc.Cabelof, 5,Morfo.TamCabelo.Valor, Morfo.OndCabelo.Valor);
 		}
-		{//Colore
+		//Colore
+		{
 			CorZero();//Gerencia o caso de todas as cores serem 0
 
 			BalanciaCor(&Cores.Pele,P.Pele);
@@ -2104,9 +2044,10 @@ void Inicializa (void){
 	Importa2V(RoupaMasc.Blusa,"Homem/Roupas/Blusa");
 	Importa2V(RoupaMasc.Calca,"Homem/Roupas/Calca");
 
-	for(i=0;i<topo;i++){
+	for(i=0; i<topo; i++)
+	{
 		M[i][2]=0;
-	};
+	}
 	
 	Mulher.Pernas[2].SContorno=1;//retira o contorno de poligonos especificos
 
@@ -2293,7 +2234,6 @@ void Inicializa (void){
 	Associa2V(RoupaMasc.Blusa, 3, Morfo.Musculos.Valor, Morfo.Gordura.Valor);
 	Associa2V(RoupaMasc.Calca, 4, Morfo.Musculos.Valor, Morfo.Gordura.Valor);
 
-	strcpy(Grupo,"Fisico");									//Inicia a aba do programa Fisico
 
 	glClearColor(0, 0, 0, 1.0f);
 }
@@ -2313,12 +2253,7 @@ void Desenha(void){
 
 	Scenery::Draw();									//Desenha o fundo
 	
-	Orelha( 20,420,"Fisico",Grupo);				//Telas de opcoes
-	Orelha(109,420,"Face",Grupo);
-	Orelha(188,420,"Cabelos",Grupo);
-    Orelha(290,420,"Roupas",Grupo);
-	Orelha(382,420,"Cores",Grupo);
-	Orelha(460,420,"Corpo-Virtual",Grupo);
+	_tabsSelector.Run(_mouseManager);				//Telas de opcoes
 	
 	//O desenho deve ser destrinchado na aba corpos virtuais
     Qual=1;
@@ -2390,7 +2325,7 @@ void Desenha(void){
 	}
 	glPopMatrix();
 
-	if(!strcmp(Grupo,"Fisico")){//tela fisico
+	if(_tabsSelector.GetIsCurrent("Fisico")){//tela fisico
 		float g_tronco, g_pernas, m_tronco, m_pernas;//auxiliares desproporcao tronco e pernas
 		
 		g_face=(Morfo.Gordura.Valor+Morfo.GordFace.Valor)/2;
@@ -2428,7 +2363,10 @@ void Desenha(void){
 			Associa2V(Homem.Cabeca, 5, Morfo.Queixo.Valor, g_face);
 		}
 
-		Seletor(100,275,&Morfo.Sexo,"Sexo");
+		_genderToggle.Run(_mouseManager);
+
+		Morfo.Sexo = _genderToggle.GetIsOn();
+
 
 		Morfo.Altura.Valor     = Barra( 45 ,200,&Morfo.Altura.Desloc,  "Altura");
 		Morfo.TamPeitos.Valor  = Barra(100 ,100,&Morfo.TamPeitos.Desloc,"Seios");
@@ -2442,7 +2380,7 @@ void Desenha(void){
 		Morfo.GordPernas.Valor = Barra(480, 50,&Morfo.GordPernas.Desloc, "G-Pernas");
 	}
 
-	if(!strcmp(Grupo,"Face")){//tela fisico
+	if(_tabsSelector.GetIsCurrent("Face")){//tela fisico
 
 		g_face=(Morfo.Gordura.Valor+Morfo.GordFace.Valor)/2;
 		
@@ -2469,7 +2407,7 @@ void Desenha(void){
 		Morfo.IncNariz.Valor = Barra(480,75, &Morfo.IncNariz.Desloc,"Inclinacao");
 	}
 
-	if(!strcmp(Grupo,"Cabelos")){
+	if(_tabsSelector.GetIsCurrent("Cabelos")){
 		{
 			Associa2V(CabeloFem.Cabelot, 3,Morfo.TamCabelo.Valor, Morfo.OndCabelo.Valor);
 			Associa2V(CabeloFem.Cabelof, 5,Morfo.TamCabelo.Valor, Morfo.OndCabelo.Valor);
@@ -2480,16 +2418,22 @@ void Desenha(void){
 
 		Morfo.TamCabelo.Valor = Barra(40,  250, &Morfo.TamCabelo.Desloc, "Cabelo");
 		Morfo.OndCabelo.Valor = Barra(80, 200, &Morfo.OndCabelo.Desloc, "Ondulacao");
-        Seletor(480,220,&Morfo.Careca,"Careca");
+		_baldToggle.Run(_mouseManager);
+
+		Morfo.Careca = _baldToggle.GetIsOn();
+
 	}
 
-	if(!strcmp(Grupo,"Roupas")){
-        Seletor(100,275,&Morfo.Pelado,"Pelado(a)");
+	if(_tabsSelector.GetIsCurrent("Roupas")){
+		_nakedToggle.Run(_mouseManager);
+
+		Morfo.Pelado = _nakedToggle.GetIsOn();
+
         if (!Morfo.Pelado) ColoreGrupo3V(Mulher.Peitos,C111,6);
         else ColoreGrupo3V(Mulher.Peitos,Cores.Pele,6);
 	}
 
-	if(!strcmp(Grupo,"Cores")){
+	if(_tabsSelector.GetIsCurrent("Cores")){
 		struct Cor CAux;
 		SetaCor(&CAux,1,1,1);//Cor Branca
 
@@ -2540,10 +2484,10 @@ void Desenha(void){
 		}
 	}
 
-	if(!strcmp(Grupo,"Corpo-Virtual")){
+	if(_tabsSelector.GetIsCurrent("Corpo-Virtual")){
 		if(!strcmp(Funcao,"")){
-			Botao(90,300,"Abrir",Funcao);
-			Botao(50,200,"Salvar",Funcao);
+			CreateAndRunButton(90,300,"Abrir",Funcao);
+			CreateAndRunButton(50,200,"Salvar",Funcao);
 		}else{
 			Arquivo(Funcao);
 		}

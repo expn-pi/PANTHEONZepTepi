@@ -5,7 +5,7 @@
 Decisions, unless marked:
 - It is a native C++ console project, made with Rider's Native C++ template, with the `.sln` and the `.vcxproj` in the root of the working folder, out of git. It is in the root because `main.cpp` opens the `Homem`, `Mulher` and `Arquivos` folders through relative paths, and Rider runs the program from the project's folder (fact).
 - It is a console project because `main.cpp` starts at `main`, not at `WinMain` (fact).
-- The code is compiled as C++14, the default of Visual C++, because the project does not indicate another version (fact).
+- The code is compiled as C++20. That option is only in the Debug | Win32 configuration, the only one in use (fact).
 - Every new code file must be added to the project by hand, in Rider, because the `.vcxproj` is out of git (fact).
 - The toolset is v143, from Visual Studio 2022, and the Windows SDK is `10.0`, which points to the newest one installed (fact).
 - For now, the configuration in use is Debug | Win32, 32-bit, as in 2004, to change fewer things. Rider created the run configuration as Debug | x64, and the solution configuration was switched to Debug | Win32. The x64 configurations exist but have not been tested (fact).
@@ -22,5 +22,7 @@ Decisions, unless marked:
 ## Linux
 
 Facts:
-- The program also builds and runs on 64-bit Linux, with GCC or Clang and the distribution's own freeglut. The command is `g++ main.cpp -o main -lglut -lGLU -lGL -lm`, in the root of the repository.
+- The program also builds and runs on 64-bit Linux, with GCC or Clang and the distribution's own freeglut. The command is `g++ -std=c++20 src/main.cpp -o main -lglut -lGLU -lGL -lm`, in the root of the repository.
 - It also compiles for Windows with MinGW, in 32 and 64 bits, but it has not been run that way. macOS has not been tested.
+- The last checks on Linux and with MinGW were made before the division into classes.
+- With `-fsanitize=address -g` added to the Linux command, the program warns when it writes past the end of a variable. These errors may appear only on the author's computer, because Visual C++ arranges the memory in another way.

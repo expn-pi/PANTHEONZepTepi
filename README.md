@@ -12,7 +12,7 @@ The interface is in Portuguese. Each tab takes care of one part of the avatar:
 
 | Tab | In English | What is in it |
 |---|---|---|
-| Fisico | Body | Sex, height, breasts, muscles and fat |
+| Fisico | Body | Gender, height, breasts, muscles and fat |
 | Face | Face | Chin, face fat, mouth, eyes and nose |
 | Cabelos | Hair | Size and waviness, or bald |
 | Roupas | Clothes | With or without clothes |
@@ -77,7 +77,7 @@ This other avatar has several traits changed:
 </tr>
 </table>
 
-The tags are in Portuguese, and so is the `sexo` attribute, which is the sex of the avatar:
+The tags are in Portuguese, and so is the `sexo` attribute, which is the gender of the avatar and will be renamed in the future:
 
 | Traits | Details | Colors |
 |---|---|---|
@@ -106,18 +106,18 @@ The system this program is part of was originally called Sistema de Corpos Virtu
 The ideas PANTHEON is based on were already here in 2004:
 
 - **The avatar is a description, not a drawing.** This way, each program can show it in its own style.
-- **The traits are continuous, not items chosen from a list.** Only gender, described in this version as Sexo (sex), was still a choice between two sets of drawings. In PANTHEON, it became continuous too.
+- **The traits are continuous, not items chosen from a list.** Only gender, which the file calls `sexo` for now, was still a choice between two sets of drawings. In PANTHEON, it became continuous too.
 - **Each program uses the traits it knows and ignores the others.** This way, the same file works in different programs.
 
 ## Building and running
 
-The program runs on Windows and Linux, and uses the [freeglut](https://freeglut.sourceforge.net/) library. On Windows, it is built with Visual C++, as a 32-bit console project with only `main.cpp`. On Linux, a single command is enough. The details are in [`Docs/Build.md`](Docs/Build.md).
+The program runs on Windows and Linux, and uses the [freeglut](https://freeglut.sourceforge.net/) library. The code is in `src/`. On Windows, it is built with Visual C++, as a 32-bit console project. On Linux, a single command is enough. The details are in [`Docs/Build.md`](Docs/Build.md).
 
 It must run from the root of the repository, because that is where it reads the drawings from, in `Homem` and `Mulher`, and the avatars, in `Arquivos`. To open one of the examples, go to the Corpo-Virtual tab, click Abrir, type `0` or `expn` and click Abrir again.
 
 ## What's next
 
-- Dividing the code into classes.
+- Dividing the code into classes (in progress).
 - Adapting the program to the current [PANTHEON](https://github.com/expn-pi/PANTHEON) notation.
 - Remaking the program to run in web browsers.
 

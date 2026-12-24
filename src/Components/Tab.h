@@ -31,11 +31,6 @@ class Tab : public BaseComponent
 
         // Get
 
-        std::string GetName()
-        {
-            return this->_name;
-        }
-
         bool GetIsClicked(MouseManager mouse)
         {
             return
