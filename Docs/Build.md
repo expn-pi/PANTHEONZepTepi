@@ -24,5 +24,5 @@ Decisions, unless marked:
 Facts:
 - The program also builds and runs on 64-bit Linux, with GCC or Clang and the distribution's own freeglut. The command is `g++ -std=c++20 src/main.cpp -o main -lglut -lGLU -lGL -lm`, in the root of the repository.
 - It also compiles for Windows with MinGW, in 32 and 64 bits, but it has not been run that way. macOS has not been tested.
-- The last checks on Linux and with MinGW were made before the division into classes.
+- The last build on Linux was made on 2026-12-24, already with the new classes. With MinGW, it was before the division into classes.
 - With `-fsanitize=address -g` added to the Linux command, the program warns when it writes past the end of a variable. These errors may appear only on the author's computer, because Visual C++ arranges the memory in another way.

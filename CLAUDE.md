@@ -7,6 +7,7 @@ Starting point for Claude to work on this project. The details are in `Docs/`.
 Facts, unless marked:
 - It is a program for creating 2D avatars, the author's undergraduate thesis, completed in February 2004 under the name Sistema de Corpos Virtuais (Virtual Bodies System). The user adjusts the parts of the body, such as height, muscles, fat, face, skin, hair and clothes, and the program interpolates the vertices of each part between extreme versions. The configurations are saved in XML.
 - Its proposal was already PANTHEON's: a standard description of the avatar, usable in any virtual environment. This project is the origin of the PANTHEON system, whose programs carry the PANTHEON name in front.
+- In the medium term, this program and the PANTHEON Avatar Builder will converge (decision; see `Docs/Pending.md`, item 19).
 - It is written in C++, with the old OpenGL, GLU and GLUT, and runs on Windows and Linux. The code is in `src/`. `main.cpp` came from `CV14.c`, the last version of the main line, from September 2004, and is being divided into classes.
 - `main.cpp` reflects how the author worked in 2004. The new classes and the rules of this file reflect how he works today.
 - The author works alone on the project.
@@ -27,7 +28,7 @@ Decisions, unless marked:
      1. Drawing of the scenery (done).
      2. Auxiliary drawing functions (done).
      3. Strings (done).
-     4. Interface components (in progress).
+     4. Interface components and tabs (in progress).
      5. Reading and writing of the files.
      6. Functions and data of the colors.
      7. Functions and data of the polygons.
@@ -54,6 +55,7 @@ On claude.ai, this project has a Claude project of its own.
 - In any evaluation, say what could not be evaluated, instead of guessing, with a short note, so that the author can guide Claude.
 - Explain and instruct in small steps, one at a time. Avoid long answers that cover many topics, and never fill the screen with instructions. Instructions for the tools can be high level, since the author usually knows how to carry them out.
 - Explain only what is new to the author, or when he asks. After changing code, say briefly what was done and why, so that he keeps his command of the code.
+- When new code uses a C++ feature that the author does not know, Claude explains it on delivery, comparing it with C# and with a short example.
 - When suggesting a test, say whether it can be done now or depends on something still to be implemented.
 - When unsure how a tool, a library or Windows behaves, research before instructing, and say what is confirmed and what is a guess.
 - Do not assume: ask the author what will be done, how and why. Files he has not pointed out are not part of the task, even when they seem related to it.
@@ -87,6 +89,7 @@ Decisions, unless marked:
 - In simple changes, such as moving a function to a class, Claude neither builds nor tests. The author does that in Rider.
 - In a pull request, Claude builds the program once before the push, on the Linux of its own session, with the command in `Docs/Build.md`. If the change affects the drawings, it compares the images with those of the previous version, on a virtual screen, also once.
 - Any test beyond that is agreed with the author first.
+- Before any test of what was done in the author's folder, a build included, Claude says that it wants to test, and tests only if he agrees. It also warns him when a step is going to take long.
 
 ## Commit messages
 
@@ -122,6 +125,7 @@ Decisions, unless marked:
 - Derived data, such as flags, is precomputed right after the processing that produces it, and kept in sync, instead of being computed on demand, not even in the getter.
 - Each class keeps control of its own data and does the work on it. A common pattern: tell a class to compute, then collect its results through its getters, as each one is needed. The results of a class are collected by the class that holds it as a field, which passes them on to the others that need them; the helper classes of the same owner do not know each other. The exception is a lot of data, when the class can be treated as a data transport class; when in doubt, ask the author. Getters of collections preferably return copies.
 - The data and the work on it stay together. The alternative of a struct with the data and a class without data that works on it was rejected. A polygon, for example, keeps its vertices and its color, and draws itself.
+- A value goes from one class to another through a getter, a setter or an event, never through a pointer to the other's data.
 - A class calls the objects it holds directly. A part does not know who holds it, and only answers when asked. For now, the program does not use events.
 - Singletons are welcome, mainly to save processing, in shared managers.
 - Inheritance: a base class has only what all its subclasses use; what only some of them need goes to an object they hold. When a base class needs something that each subclass decides, it asks for it through a virtual method (Template Method) instead of keeping a copy that the subclasses push to it.
@@ -140,8 +144,17 @@ Decisions, unless marked:
 - When a component has a value, the component is what keeps it, and whoever uses the component reads the value through a getter. If the value can also change from outside, as when a file is opened, the component has a setter.
 - The names and the types depend on each component. `Toggle`, for example, has `GetIsOn` and `SetIsOn`. `TabsSelector` can only be read, with `GetIsCurrent`. `Button` keeps no value, and only says whether it was clicked.
 - A group of components is kept by one class, as `TabsSelector` does with the tabs.
+- Each tab is a class that inherits from `Tab` and keeps its own components. The model is `HairTab`.
 - A function in `main.cpp` may serve as a temporary link to a component, until the class that will keep it exists.
 - The position and the size should move to `BaseComponent`, and its methods should stop being static (hypothesis). The doubt is in the components with more than one click area, such as `Toggle`.
+
+### Commands
+
+Decisions, unless marked:
+- What the user changes in a component reaches the avatar through a command, `InterpolationCommand`: a path, which is a list of names, and a value.
+- The command goes up as the return of `Run`, and each part puts its own name at the front. When a file is opened, it goes down through the `SetInterpolation` methods, and each part checks and removes its own name.
+- Each part knows only its own name, which comes from PANTHEON's notation. The component with the complete path was rejected, because the notation is going to change, and this way each name changes in only one place.
+- The idea came from the PANTHEON Avatar Builder, where the command goes up through events. Here they were not needed, because whoever keeps a component already calls it at each drawing (fact). Changing to events in the future is still open.
 
 ## Code style
 
@@ -185,7 +198,8 @@ Decisions, unless marked:
 Decisions:
 - Lines have at most 66 columns. Each tab counts as 4, and the parameter names that Rider shows inside the calls also count. Method declarations go up to 59.
 - When a line does not fit, it breaks as early as possible: after the `=`, after the `->`, the `.` or the `::`, and after the `(`, in this order, until the rest fits. It never breaks after `this->` or `std::`.
-- The arguments are grouped, as many as fit on each line. In a declaration, the first break may come after the return type.
+- The arguments are grouped, as many as fit on each line.
+- In the declaration of a method or a variable, the break may come after the type when it is complex, such as `std::optional<InterpolationCommand>`. With simple types, only if it helps to keep the last line together. With `void`, never.
 - The `{`, the `}` and the `)` that closes a broken call stay alone on the line.
 - Claude does not join lines that the author broke.
 
@@ -203,6 +217,7 @@ Decisions:
 Decisions, unless marked:
 - The language is C++20.
 - An object is copied when it is passed, assigned or gone through in a loop, and not referenced as in C# (fact). When the original is going to change, or when something keeps its address, `&` is needed, as in: `Tab& tab`.
+- A list of the base class keeps only the base part of each object (fact). To keep objects of derived classes, such as the tabs, `std::shared_ptr` is used.
 - A method never returns the address of a local variable.
 - A subclass does not repeat the name of a method of the base class, except to override it. C++ hides the base's method, almost always without a warning (fact).
 - A local variable gets an initial value only if some path of the code can read it before it is assigned.
@@ -236,11 +251,11 @@ Facts, unless marked:
 Rules of the README (decisions):
 - It does not repeat what PANTHEON's README already says. In each part, the first mention of PANTHEON is a link, except in the name of this program.
 
-## Current state (2026-12-24)
+## Current state (2026-12-26)
 
 Facts, unless marked:
 - The repository is public, and has the program, the documentation, the README and two example avatars (see `Docs/Git.md`).
-- The original code was converted to C++ and is being divided into classes, in stage 4 of phase 5 (see Plan). The components that are missing are in `Docs/Pending.md`.
+- The original code was converted to C++ and is being divided into classes, in stage 4 of phase 5 (see Plan). The tabs and components that are missing are in `Docs/Pending.md`.
 - The known bugs of the original code are in `Docs/Pending.md`, with the other pending items.
 - What stays only in the working folder, out of git, is in `Docs/Git.md`.
 

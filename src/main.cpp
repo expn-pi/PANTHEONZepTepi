@@ -1,3 +1,4 @@
+#include <cmath>
 #include <stdlib.h>
 #include <GL/glut.h>
 #include <stdio.h>
@@ -13,8 +14,12 @@
 
 #include "Components/Button.h"
 #include "Components/Toggle.h"
+#include "Components/Slider.h"
+#include "Components/TextField.h"
 #include "Components/TabsSelector.h"
 #include "Components/BaseComponent.h"
+
+#include "Customization/AvatarCustomizer.h"
 
 #ifndef CALLBACK 
 #define CALLBACK
@@ -27,8 +32,9 @@ MouseManager _mouseManager = MouseManager();
 TabsSelector _tabsSelector = TabsSelector();
 
 Toggle _genderToggle = Toggle(100, 275, "Genero", false);
-Toggle _baldToggle = Toggle(480, 220, "Careca", false);
 Toggle _nakedToggle = Toggle(100, 275, "Pelado(a)", true);
+
+TextField _nameTextField = TextField(430, 350);
 
 int Lista;
 
@@ -133,9 +139,8 @@ struct Zoom{									//Zoom
 }Zoom;
 
 struct Morfo{				//Caracteristicas Morfologicas do corpo
-	char Nome[50];
 	int Sexo;
-	int Careca;
+	float Careca;
     int Pelado;
 	struct Caracteristica TamPeitos;								
 	struct Caracteristica Musculos;								
@@ -157,6 +162,17 @@ struct Morfo{				//Caracteristicas Morfologicas do corpo
 	struct Caracteristica TamCabelo;
 	struct Caracteristica OndCabelo;
 }Morfo;
+
+std::map<std::list<std::string>, float*>
+	_avatarValues =
+	{
+		{ { "HairShape", "Size" }, &Morfo.TamCabelo.Valor },
+		{ { "HairShape", "Curlyness" }, &Morfo.OndCabelo.Valor },
+		{ { "HairShape", "Baldness" }, &Morfo.Careca }
+	};
+
+AvatarCustomizer _avatarCustomizer =
+	AvatarCustomizer(_avatarValues);
 
 struct Cores{										//Cores das partes do corpo
 	struct Cor Pele;
@@ -617,7 +633,7 @@ void CreateAndRunButton(
 }
 
 //Salva as configuracoes do usuario
-void Salvar(char *Nome, char *s){ 
+void Salvar(const char* Nome, char* s){
 	
 	FILE *arq;									
 	const char *Extencao=".xml";
@@ -997,40 +1013,24 @@ void Associa3V(struct Des3V Pol[],int Quant,float V1,float V2,float V3){
 	}
 }
 
-void Leitura(int x,int y,int tam, char *str){
-	glColor3f(1,1,1);
-	glBegin(GL_POLYGON);
-		glVertex2f(x+10,y+130);
-		glVertex2f(x+10,y+180);
-		glVertex2f(x+190,y+180);
-		glVertex2f(x+190,y+130);                           
-	glEnd();
-	glColor3f(0,0,0);
-	glBegin(GL_LINE_LOOP);
-		glVertex2f(x+10,y+130);
-		glVertex2f(x+10,y+180);
-		glVertex2f(x+190,y+180);
-		glVertex2f(x+190,y+130);                           
-	glEnd();
-	AuxDraw::DrawText(x+20,y+150,1,str);	
-}
-
 void TeclasEspeciais(int key, int x, int y){
 
 }
 
-void GerenciaTeclado(unsigned char key, int x, int y){
-	int tamanho=strlen(Morfo.Nome);
-	if(_tabsSelector.GetIsCurrent("Corpo-Virtual")){
-		if(key==8){
-			if(tamanho) Morfo.Nome[tamanho-1]='\0';
-		}
-		else if(tamanho<12)Morfo.Nome[tamanho]=key;
+void GerenciaTeclado(unsigned char key, int x, int y)
+{
+	bool isVirtualBodyTab =
+		_tabsSelector.GetIsCurrent("Corpo-Virtual");
+
+	if (isVirtualBodyTab)
+	{
+		_nameTextField.UpdateText(key);
 	}
+
 	glutPostRedisplay();
 }
 
-void Abrir(char *Nome,char *s);
+void Abrir(const char* Nome, char* s);
 
 void Arquivo(char *s){
 	int x=420,y=220;
@@ -1055,10 +1055,23 @@ void Arquivo(char *s){
 			glVertex2f(x+200,y+100);               
 			glVertex2f(x+100,y);
 		glEnd();
-		Leitura(x,y,15,Morfo.Nome);
+		_nameTextField.Draw();
+
 		CreateAndRunButton(x,y+60,"Abrir",Funcao);
 		CreateAndRunButton(x,y-10,"Cancela",Funcao);
-		if(!strcmp(Funcao,"Abrir")) Abrir(Morfo.Nome,s);
+
+		bool isOpenClicked =
+			strcmp(Funcao, "Abrir") == 0;
+
+		if (isOpenClicked)
+		{
+			std::string name = _nameTextField.GetText();
+
+			const char* nameText = name.c_str();
+
+			Abrir(nameText, s);
+		}
+
 		if(!strcmp(Funcao,"Cancela")) strcpy(s,"");
 	}
 
@@ -1081,107 +1094,44 @@ void Arquivo(char *s){
 			glVertex2f(x+200,y+100);               
 			glVertex2f(x+100,y);
 		glEnd();
-		Leitura(x,y,15,Morfo.Nome);
+		_nameTextField.Draw();
+
 		CreateAndRunButton(x,y+60,"Salvar",Funcao);
 		CreateAndRunButton(x,y-10,"Cancela",Funcao);
-		if(!strcmp(Funcao,"Salvar")) Salvar(Morfo.Nome,s);
+
+		bool isSaveClicked =
+			strcmp(Funcao, "Salvar") == 0;
+
+		if (isSaveClicked)
+		{
+			std::string name = _nameTextField.GetText();
+
+			const char* nameText = name.c_str();
+
+			Salvar(nameText, s);
+		}
+
 		if(!strcmp(Funcao,"Cancela")) strcpy(s,"");
 	}
 }
 
-float Barra(int x,int y,int *p,const char *s)
+float Barra(int x, int y, int* p, const char* s)
 {
-	//cordenadas da barra
-	int dx=100,dy=-7;//tamanho da barra
-	int dbx=10,dby=-3;//tamanho do botao
-	int x1,x2,y1,y2;//coordenadas auxilares do botao
-    int dmx;//tamanho do medidor
+	Slider slider = Slider(x, y, s);
 
-	AuxDraw::DrawEllipse(x,y);
+	float lastValue = (float)*p / 50.0f;
 
-	glColor3f(0,0,0);
+	slider.SetValue(lastValue);
 
-	AuxDraw::DrawText(x,y+10,20,s);
+	slider.Run(_mouseManager);
 
-	// (mouse.x>x)&&
-	// (mouse.x<(x+dx))&&
-	// (mouse.y>(y+dy))&&
-	// (mouse.y<y-dy)&&
-	// (mouse.b)
-	
-	//Botao da Barra
-	
-	int a_x = x;
-	int a_y = y+dy;
-	
-	int a_d_x = dx;
-	int a_d_y = - 2 * dy;
-	
-	bool isSelected =
-		BaseComponent::
-			IsClicked(a_x, a_y, a_d_x, a_d_y, _mouseManager);
-	
-    if(isSelected)
-    {
-    	float * position = _mouseManager.GetPosition();
-    	
-    	float mouse_x = position[0];
-    	
-		*p = mouse_x-(x+(dx/2));
-	}
+	float value = slider.GetValue();
 
-	if(*p>50)  *p=50;//atualizando variaveis
-	if(*p<-50) *p=-50;
- 	dmx=*p;
-  
-	x1=x+dmx+(dx/2)-dbx;
-	x2=x+dmx+(dx/2)+dbx;
-	y1=y+dby*3;
-	y2=y-dby;
-	
-	glColor3f(0.3,0.3,0.3);//parte escura
-	glBegin(GL_POLYGON);
-               glVertex2f(x,y);
-               glVertex2f(x+dx,y);
-               glVertex2f(x+dx,y+dy);
-               glVertex2f(x,y+dy);               
-    glEnd();
-	glColor3f(0,0,0);
-	glBegin(GL_LINE_LOOP);
-               glVertex2f(x,y);
-               glVertex2f(x+dx,y);
-               glVertex2f(x+dx,y+dy);
-               glVertex2f(x,y+dy);               
-    glEnd();
-	glColor3f(0.7,0.7,0.7);//parte clara
-	glBegin(GL_POLYGON);
-               glVertex2f(x,y);
-               glVertex2f(x+dmx+(dx/2),y);
-               glVertex2f(x+dmx+(dx/2),y+dy);
-               glVertex2f(x,y+dy);               
-    glEnd();
-	glColor3f(0,0,0);
-	glBegin(GL_LINE_LOOP);
-               glVertex2f(x,y);
-               glVertex2f(x+dmx+(dx/2),y);
-               glVertex2f(x+dmx+(dx/2),y+dy);
-               glVertex2f(x,y+dy);               
-    glEnd();
-	glColor3f(0.7,0.7,0.7);//Botao
-	glBegin(GL_POLYGON);
-               glVertex2f(x1,y2);
-               glVertex2f(x2,y2);
-               glVertex2f(x2,y1);
-               glVertex2f(x1,y1);               
-    glEnd();
-	glColor3f(0,0,0);
-	glBegin(GL_LINE_LOOP);
-               glVertex2f(x1,y2);
-               glVertex2f(x2,y2);
-               glVertex2f(x2,y1);
-               glVertex2f(x1,y1);      
-    glEnd();
-	return (float)2*dmx/dx;
+	float offset = std::round(value * 50.0f);
+
+	*p = (int)offset;
+
+	return value;
 }
 
 
@@ -1596,7 +1546,7 @@ struct Cor MisturaCor(struct Cor Cor1,struct Cor Cor2,float t){
 	return Aux;
 }
 
-void Abrir(char *Nome,char *s){
+void Abrir(const char* Nome, char* s){
 	FILE *arq;									
 	char texto[1000],aux1[1000],aux2[1000];
 	const char *Extencao=".xml";
@@ -1775,7 +1725,6 @@ void Abrir(char *Nome,char *s){
 			AuxStr::Atributo(texto,"cabelos",aux1);
 			AuxStr::Valor(aux1,aux2);
 			Morfo.TamCabelo.Valor = atof(aux2);
-			Morfo.TamCabelo.Desloc=(int)(Morfo.TamCabelo.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1783,7 +1732,6 @@ void Abrir(char *Nome,char *s){
 			AuxStr::Atributo(texto,"cabelos",aux1);
 			AuxStr::Atributo(aux1,"ondulacao",aux2);
 			Morfo.OndCabelo.Valor = atof(aux2);
-			Morfo.OndCabelo.Desloc=(int)(Morfo.OndCabelo.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1941,6 +1889,14 @@ void Abrir(char *Nome,char *s){
 			Colore2V(&Homem.Olhos[8],MisturaCor(Cores.Iris,CAux,0.4));
 		}
 
+		std::vector<InterpolationCommand> commands =
+			_avatarCustomizer.GetInterpolations();
+
+		for (InterpolationCommand command : commands)
+		{
+			_tabsSelector.SetInterpolation(command);
+		}
+
 		fclose(arq);
 		strcpy(s,"");
 	}
@@ -1960,8 +1916,6 @@ void Inicializa (void){
 	//glShadeModel(GL_FLAT);
 	//glPointSize(1000.0);
 	glLineWidth(2);
-
-	strcpy(Morfo.Nome,"");
 
 	Morfo.Sexo=0;
     
@@ -2253,7 +2207,17 @@ void Desenha(void){
 
 	Scenery::Draw();									//Desenha o fundo
 	
-	_tabsSelector.Run(_mouseManager);				//Telas de opcoes
+	std::optional<InterpolationCommand> command =
+		_tabsSelector.Run(_mouseManager);
+
+	bool isChanged = command.has_value();
+
+	if (isChanged)
+	{
+		InterpolationCommand interpolation = command.value();
+
+		_avatarCustomizer.SetInterpolation(interpolation);
+	}
 	
 	//O desenho deve ser destrinchado na aba corpos virtuais
     Qual=1;
@@ -2415,13 +2379,6 @@ void Desenha(void){
 			Associa2V(CabeloMasc.Cabelot, 3,Morfo.TamCabelo.Valor, Morfo.OndCabelo.Valor);
 			Associa2V(CabeloMasc.Cabelof, 5,Morfo.TamCabelo.Valor, Morfo.OndCabelo.Valor);
 		}
-
-		Morfo.TamCabelo.Valor = Barra(40,  250, &Morfo.TamCabelo.Desloc, "Cabelo");
-		Morfo.OndCabelo.Valor = Barra(80, 200, &Morfo.OndCabelo.Desloc, "Ondulacao");
-		_baldToggle.Run(_mouseManager);
-
-		Morfo.Careca = _baldToggle.GetIsOn();
-
 	}
 
 	if(_tabsSelector.GetIsCurrent("Roupas")){

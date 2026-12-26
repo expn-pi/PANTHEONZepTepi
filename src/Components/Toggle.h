@@ -5,11 +5,11 @@
 
 #include <GL/glut.h>
 
-#include "BaseComponent.h"
 #include "../Drawing/Vertex.h"
 #include "../Auxiliary/AuxDraw.h"
+#include "AbstractInterpolationComponent.h"
 
-class Toggle : public BaseComponent
+class Toggle : public AbstractInterpolationComponent
 {
     private:
 
@@ -29,7 +29,11 @@ class Toggle : public BaseComponent
 
     public:
 
-        Toggle(int x, int y, std::string text, bool isOn)
+        Toggle(
+            int x, int y, std::string text, bool isOn,
+            std::string notationName = ""
+        ) :
+            AbstractInterpolationComponent(notationName)
         {
             this->_x = x;
             this->_y = y;
@@ -46,6 +50,11 @@ class Toggle : public BaseComponent
             this->_isOn = isOn;
         }
 
+        void SetValue(float value) override
+        {
+            this->_isOn = value > 0.0f;
+        }
+
         // Get
 
         bool GetIsOn()
@@ -53,20 +62,23 @@ class Toggle : public BaseComponent
             return this->_isOn;
         }
 
-        // Run
-
-        void Run(MouseManager mouse)
+        float GetValue() override
         {
-            this->_updateIsOn(mouse);
-
-            this->_draw();
+            if (this->_isOn)
+            {
+                return 1.0f;
+            }
+            else
+            {
+                return 0.0f;
+            }
         }
 
     private:
 
         // Click
 
-        void _updateIsOn(MouseManager mouse)
+        void _updateValue(MouseManager mouse) override
         {
             bool isOnClicked =
                 this->_getIsSquareClicked(this->_on_x, mouse);
@@ -100,7 +112,7 @@ class Toggle : public BaseComponent
 
         // Draw
 
-        void _draw()
+        void _draw() override
         {
             int ellipse_y = this->_y + 27;
 

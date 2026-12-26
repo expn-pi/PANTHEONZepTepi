@@ -1,9 +1,12 @@
 #pragma once
 
+#include <memory>
 #include <string>
 #include <vector>
+#include <optional>
 
 #include "Tab.h"
+#include "../Tabs/HairTab.h"
 
 class TabsSelector
 {
@@ -11,7 +14,7 @@ class TabsSelector
         
         std::vector<std::string> _tabsNames;
     
-        std::vector<Tab> _tabs;
+        std::vector<std::shared_ptr<Tab>> _tabs;
 
         std::string _currentTabName;
     
@@ -39,6 +42,16 @@ class TabsSelector
                 this->_tabsNames[this->_currentTabIndex];
         }
 
+        // Set
+
+        void SetInterpolation(InterpolationCommand command)
+        {
+            for (std::shared_ptr<Tab> tab : this->_tabs)
+            {
+                tab->SetInterpolation(command);
+            }
+        }
+
         // Get
 
         bool GetIsCurrent(std::string tabName)
@@ -48,11 +61,18 @@ class TabsSelector
 
         // Run
 
-        void Run(MouseManager mouse)
+        std::optional<InterpolationCommand> Run(
+            MouseManager mouse
+        )
         {
             this->_updateCurrentTab(mouse);
 
             this->_drawTabs();
+
+            std::shared_ptr<Tab> currentTab =
+                this->_tabs[this->_currentTabIndex];
+
+            return currentTab->Run(mouse);
         }
 
     private:
@@ -77,9 +97,26 @@ class TabsSelector
                 int tab_x = tabPosition[0];
                 int tab_y = tabPosition[1];
                 
-                Tab tab = Tab(tab_x, tab_y, tabName);
+                std::shared_ptr<Tab> tab =
+                    this->_createTab(tab_x, tab_y, tabName);
                 
                 this->_tabs.push_back(tab);
+            }
+        }
+
+        std::shared_ptr<Tab> _createTab(
+            int x, int y, std::string name
+        )
+        {
+            bool isHair = name == "Cabelos";
+
+            if (isHair)
+            {
+                return std::make_shared<HairTab>(x, y, name);
+            }
+            else
+            {
+                return std::make_shared<Tab>(x, y, name);
             }
         }
 
@@ -87,9 +124,9 @@ class TabsSelector
         {
             for (size_t i = 0; i < this->_tabsSize; i++)
             {
-                Tab& tab = this->_tabs[i];
+                std::shared_ptr<Tab> tab = this->_tabs[i];
                 
-                bool isClicked = tab.GetIsClicked(mouse);
+                bool isClicked = tab->GetIsClicked(mouse);
 
                 if (isClicked)
                 {
@@ -104,11 +141,11 @@ class TabsSelector
         {
             for (size_t i = 0; i < this->_tabsSize; i++)
             {
-                Tab& tab = this->_tabs[i];
+                std::shared_ptr<Tab> tab = this->_tabs[i];
 
                 bool isCurrent = i == this->_currentTabIndex;
 
-                tab.Draw(isCurrent);
+                tab->Draw(isCurrent);
             }
         }
 };

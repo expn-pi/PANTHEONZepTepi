@@ -1,11 +1,13 @@
 #pragma once
 
 #include <string>
+#include <optional>
 
 #include <GL/glut.h>
 
 #include "BaseComponent.h"
 #include "../Auxiliary/AuxDraw.h"
+#include "../Customization/InterpolationCommand.h"
 
 class Tab : public BaseComponent
 {
@@ -27,6 +29,21 @@ class Tab : public BaseComponent
             this->_y = y;
 
             this->_name = name;
+        }
+
+        // Overridden by the tabs that have their own class
+
+        virtual void SetInterpolation(
+            InterpolationCommand command
+        )
+        {
+        }
+
+        virtual std::optional<InterpolationCommand> Run(
+            MouseManager mouse
+        )
+        {
+            return std::nullopt;
         }
 
         // Get

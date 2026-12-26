@@ -1,20 +1,43 @@
 # Pending items
 
-Updated on 2026-12-24.
+Updated on 2026-12-26.
 
 ## In phase 5
 
-### 14. Components still to be made
+### 18. How the value reaches the avatar
+
+The value must reach the avatar through a getter, a setter or an event, and the `_values` table of `AvatarCustomizer` does not stay (decision). Today, it keeps pointers to the fields of `Morfo`, and `AvatarCustomizer` writes through them (fact). Which of the three ways to use is still to be decided. It is worth solving this before the next tabs, because each new slider would go into the table (Claude's suggestion).
+
+### 14. Tabs and components still to be made
 
 They belong to stage 4 (see `CLAUDE.md`, Plan):
-- Slider (`Barra`, used 19 times). The value stays in the class itself, and whoever uses the slider reads it through a getter (decision). Which class will keep the 19 sliders is still to be decided. Today, `Morfo` keeps the position (`Desloc`) and the value (`Valor`) of each one (fact).
-- Text field (`Leitura`), color palette (`TabCor`) and the window for opening and saving files (`Arquivo`).
+- Each tab becomes a class that inherits from `Tab` and keeps its own components (decision). `HairTab` is ready and serves as the model. Fisico (8 sliders and the gender toggle), Face (9 sliders), Roupas (the Pelado(a) toggle), Cores and Corpo-Virtual are still missing.
+- Of the components, only the color palette is missing (`TabCor`; see item 20). The window for opening and saving files (`Arquivo`) gives way to the system's own (see item 21).
+- `Barra` and `CreateAndRunButton`, in `main.cpp`, are temporary links (fact). The first goes away, along with the `Desloc` field, when the Fisico and Face tabs keep their own sliders. The second goes away when the Corpo-Virtual tab keeps its own buttons.
 
-`CreateAndRunButton`, in `main.cpp`, is a temporary link. It goes away when the window for opening and saving files keeps its own buttons.
+### 20. Colors with `Melanin` and `Hue`
+
+- The colors of the skin, the hair and the eyes will have two sliders each, as in the PANTHEON Avatar Builder, with the values copied from there (decision). Claude will need access to those values.
+- Today's palette (`TabCor`) is kept, because the author likes its look and it may serve for the clothes (decision). How to keep it outside `main.cpp` is still to be decided.
+
+### 21. The system's windows for opening and saving
+
+- The operating system's windows for opening and saving replace the `Arquivo` function and the text field (decision).
+- `TextField` is kept, because it should be useful in the future (decision). When it is used again, it is worth clearing the text at the end of the operation, confirming with Enter and showing a cursor that moves with the arrow keys (the author's ideas). Today, Enter goes into the text as if it were a letter (fact).
+- The idea is to use portable-file-dialogs, a single `.h` file, so that it also works on Linux (Claude's suggestion).
+- The program only knows that the mouse button was released if its own window receives that notice. If the system's window opens before that, the program may think that the button is still pressed, and open it again (hypothesis, from reading the code).
+
+### 19. The file format and the PANTHEON Avatar Builder
+
+- In the medium term, this program and the PANTHEON Avatar Builder will converge, both in what the files record and in what changes in the avatar. The file format starts to change soon (decision).
+- The standard of the files will be in PANTHEON's repository, and will say what each program does with what it cannot interpret (decision).
+- Several features still exist only here, such as the nose, the mouth, the shape of the face and the color of the eyes. Some are simpler in 2D, and others in 3D (fact).
+- In stage 5, it may be better to write the reading and the writing directly in the new format, instead of organizing the old one (Claude's suggestion).
+- The paths of the commands already use PANTHEON's names. The exception is `Baldness`, of the Careca toggle: Claude chose that name, and it is still to be confirmed (fact).
 
 ### 17. Migration of `sexo` to gender
 
-The old name is still in the `sexo` attribute of the XML files, in `Salvar` and `Abrir`, which write and read that attribute, and in `Morfo.Sexo` (fact; see `CLAUDE.md`, Gender, instead of sex). The files and the two functions must change together, because `Abrir` looks for the word `sexo` in the file without checking whether it was found (fact). The best moment is stage 5, and the new name in the files would be `genero`, in Portuguese like the rest of them (Claude's suggestion, still to be decided).
+The old name is still in the `sexo` attribute of the XML files, in `Salvar` and `Abrir`, which write and read that attribute, and in `Morfo.Sexo` (fact; see `CLAUDE.md`, Gender, instead of sex). The files and the two functions must change together, because `Abrir` looks for the word `sexo` in the file without checking whether it was found (fact). The best moment is the change of the file format (item 19), and the new name would be `Gender`, the same as PANTHEON's (Claude's suggestion, still to be decided).
 
 ### 10. The tessellation
 
