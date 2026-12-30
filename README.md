@@ -4,6 +4,8 @@ PANTHEON Zep Tepi is a program for creating 2D avatars. Users customize their av
 
 ![The Fisico tab of the program, with an avatar and the bars that change its body](Docs/Images/DefaultAvatar.png)
 
+*The images on this page are from [an earlier version](https://github.com/expn-pi/PANTHEONZepTepi/tree/41b184eaa42c0ac77322fedc0b6dcd3d177a9697) of the program.*
+
 It was originally developed in C, with OpenGL. The [first commit](https://github.com/expn-pi/PANTHEONZepTepi/tree/0081c534576ca7fb1075d0b16e8d37c93442cef4) has the code exactly as it was in 2004. At the end of 2026, it received the fixes required by changes in the technologies it depends on and was converted to C++, and its development resumed, to make it compatible with the current PANTHEON system.
 
 ## Features
@@ -16,7 +18,7 @@ The interface is in Portuguese. Each tab takes care of one part of the avatar:
 | Face | Face | Chin, face fat, mouth, eyes and nose |
 | Cabelos | Hair | Size and waviness, or bald |
 | Roupas | Clothes | With or without clothes |
-| Cores | Colors | Skin, eyes and hair, each one a mixture of four colors |
+| Cores | Colors | Skin, eyes and hair, each one with its melanin and its hue |
 | Corpo-Virtual | Virtual body | Opening and saving the avatar |
 
 ## How it works
@@ -27,7 +29,8 @@ The avatar in the first image has every trait at its default value, so its file 
 
 ```xml
 <?xml  version="1.0" encoding="UTF-8"?>
-<cv sexo="f">
+<cv version="0.2">
+<gender>-1.000000</gender>
 </cv>
 ```
 
@@ -39,7 +42,8 @@ This other avatar has several traits changed:
 
 ```xml
 <?xml  version="1.0" encoding="UTF-8"?>
-<cv sexo="m">
+<cv version="0.2">
+<gender>1.000000</gender>
 <altura>0.200000</altura>
 <musculos>0.620000
 <tronco>-0.400000</tronco>
@@ -50,8 +54,8 @@ This other avatar has several traits changed:
 <face>-0.460000</face></gordura>
 <queixo>-0.940000</queixo>
 <pele>
-<branca>4.000000</branca>
-<indigena>1.000000</indigena></pele>
+<melanin>-0.620000</melanin>
+<hue>0.420000</hue></pele>
 <boca>0.440000
 <largura>0.700000</largura></boca>
 <nariz>0.980000
@@ -59,12 +63,12 @@ This other avatar has several traits changed:
 <inclinacao>-0.980000</inclinacao></nariz>
 <olhos>0.520000
 <inclinacao>-0.960000</inclinacao>
-<negros>2.000000</negros>
-<verdes>1.000000</verdes>
-<castanhos>4.000000</castanhos></olhos>
+<melanin>0.280000</melanin>
+<hue>0.020000</hue></olhos>
 <cabelos>0.760000
 <ondulacao>0.020000</ondulacao>
-<castanhos>1.000000</castanhos></cabelos>
+<melanin>0.460000</melanin>
+<hue>0.040000</hue></cabelos>
 </cv>
 ```
 
@@ -77,25 +81,25 @@ This other avatar has several traits changed:
 </tr>
 </table>
 
-The tags are in Portuguese, and so is the `sexo` attribute, which is the gender of the avatar and will be renamed in the future:
+`version` is the version of the file format, and `gender` is -1 for a woman and 1 for a man. The colors have two values each: `melanin`, from the lightest color, at -1, to the darkest, at 1, and `hue`, from yellowish, at -1, to reddish, at 1. The other tags are still in Portuguese, until the program adopts the [PANTHEON](https://github.com/expn-pi/PANTHEON) notation:
 
-| Traits | Details | Colors |
-|---|---|---|
-| `altura`: height | `tronco`: torso | `branca`: white |
-| `musculos`: muscles | `pernas`: legs | `indigena`: indigenous |
-| `gordura`: fat | `face`: face | `negros`: black |
-| `queixo`: chin | `largura`: width | `verdes`: green |
-| `pele`: skin | `inclinacao`: tilt | `castanhos`: brown |
-| `boca`: mouth | `ondulacao`: waviness | |
-| `nariz`: nose | | |
-| `olhos`: eyes | | |
-| `cabelos`: hair | | |
+| Traits | Details |
+|---|---|
+| `altura`: height | `tronco`: torso |
+| `musculos`: muscles | `pernas`: legs |
+| `gordura`: fat | `face`: face |
+| `queixo`: chin | `largura`: width |
+| `pele`: skin | `inclinacao`: tilt |
+| `boca`: mouth | `ondulacao`: waviness |
+| `nariz`: nose | |
+| `olhos`: eyes | |
+| `cabelos`: hair | |
 
-In general, the value of each one can be any number from -1.0 to 1.0, and it starts at 0, which is the default choice.
+Except for gender, the value of each one can be any number from -1.0 to 1.0, and it starts at 0, which is the default choice.
 
 When a trait has the value 0, it is not recorded in the file. In the same way, any trait that the system uses and that is not in the file is taken as having the value 0.
 
-In this version, colors are mixtures. For example, the eyes of the avatar above have two parts of black, one of green and four of brown.
+The program still opens the files of its original version, in which each color was a mixture of four others. When one of them is saved again, it changes to the current format.
 
 To form the avatar, the program blends key drawings. Each part of the body was drawn in the average version and in the extreme versions of each trait that changes it. The program interpolates the vertices of these drawings to reach any point between them.
 
@@ -106,7 +110,7 @@ The system this program is part of was originally called Sistema de Corpos Virtu
 The ideas PANTHEON is based on were already here in 2004:
 
 - **The avatar is a description, not a drawing.** This way, each program can show it in its own style.
-- **The traits are continuous, not items chosen from a list.** Only gender, which the file calls `sexo` for now, was still a choice between two sets of drawings. In PANTHEON, it became continuous too.
+- **The traits are continuous, not items chosen from a list.** Only gender was still a choice between two sets of drawings. In PANTHEON, it became continuous too.
 - **Each program uses the traits it knows and ignores the others.** This way, the same file works in different programs.
 
 ## Building and running

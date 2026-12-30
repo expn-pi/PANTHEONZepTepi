@@ -1,9 +1,9 @@
-#include <cmath>
 #include <stdlib.h>
 #include <GL/glut.h>
 #include <stdio.h>
 #include <string.h>	
 
+#include "Drawing/Color.h"
 #include "Drawing/Scenery.h"
 
 #include "Auxiliary/AuxStr.h"
@@ -13,13 +13,15 @@
 #include "Input/MouseManager.h"
 
 #include "Components/Button.h"
-#include "Components/Toggle.h"
-#include "Components/Slider.h"
 #include "Components/TextField.h"
 #include "Components/TabsSelector.h"
-#include "Components/BaseComponent.h"
 
 #include "Customization/AvatarCustomizer.h"
+#include "Customization/SkinColorInterpolator.h"
+#include "Customization/HairColorInterpolator.h"
+#include "Customization/EyesColorInterpolator.h"
+
+#include "Files/AuxOldColors.h"
 
 #ifndef CALLBACK 
 #define CALLBACK
@@ -31,19 +33,9 @@ MouseManager _mouseManager = MouseManager();
 
 TabsSelector _tabsSelector = TabsSelector();
 
-Toggle _genderToggle = Toggle(100, 275, "Genero", false);
-Toggle _nakedToggle = Toggle(100, 275, "Pelado(a)", true);
-
 TextField _nameTextField = TextField(430, 350);
 
 int Lista;
-
-struct Cor{
-	float R;
-	float G;
-	float B;
-};
-
 
 struct Lim{ //Registra o inicio e o fim do desenho na pilha
 	int Inf;
@@ -64,24 +56,27 @@ struct Arm3V{ //Armazenamento para desenhos com 3 variaveis
 	struct Lim Aux; //Matriz Auxiliar
 };
 
-
+const float DEFAULT_OUTLINE_WIDTH = 2.0f;
 
 struct Des2V{ //Tipo para desenhos com 2 variaveis
-	struct Cor	C; //Cor
-	int Fechado,SContorno;
+	Color C; //Cor
+	int Fechado;
+	float OutlineWidth = DEFAULT_OUTLINE_WIDTH;
+	Color OutlineColor;
 	float V1,V2;								//Variacao da 1 e 2 variavel
 	struct Arm2V D;									//Desenhos,(9)
 };
 
 struct Des3V{									//Tipo para desenhos com 3 variaveis
-	struct Cor C;										//Cor
-	int Fechado,SContorno;
+	Color C;										//Cor
+	int Fechado;
+	float OutlineWidth = DEFAULT_OUTLINE_WIDTH;
+	Color OutlineColor;
 	float V1,V2,V3;								//Variacao da 1, 2 e 3 variaves
 	struct Arm3V D;									//Desenhos,(27)
 };
 
-struct Caracteristica{							//Valor da caracteristica (na barra e absoluto)
-	int Desloc;
+struct Caracteristica{							//Valor da caracteristica
 	float Valor;
 };
 
@@ -139,9 +134,15 @@ struct Zoom{									//Zoom
 }Zoom;
 
 struct Morfo{				//Caracteristicas Morfologicas do corpo
-	int Sexo;
+	float Gender;
 	float Careca;
-    int Pelado;
+    float Pelado;
+	float SkinMelanin;
+	float SkinHue;
+	float EyesMelanin;
+	float EyesHue;
+	float HairMelanin;
+	float HairHue;
 	struct Caracteristica TamPeitos;								
 	struct Caracteristica Musculos;								
 	struct Caracteristica MuscPernas;
@@ -166,31 +167,54 @@ struct Morfo{				//Caracteristicas Morfologicas do corpo
 std::map<std::list<std::string>, float*>
 	_avatarValues =
 	{
+		{ { "BodyShape", "Gender" }, &Morfo.Gender },
+		{ { "BodyShape", "Height" }, &Morfo.Altura.Valor },
+		{ { "BodyShape", "Breasts" }, &Morfo.TamPeitos.Valor },
+		{ { "Muscles", "Overall" }, &Morfo.Musculos.Valor },
+		{ { "Muscles", "Trunk" }, &Morfo.MuscTronco.Valor },
+		{ { "Muscles", "Legs" }, &Morfo.MuscPernas.Valor },
+		{ { "Fat", "Overall" }, &Morfo.Gordura.Valor },
+		{ { "Fat", "Trunk" }, &Morfo.GordTronco.Valor },
+		{ { "Fat", "Legs" }, &Morfo.GordPernas.Valor },
+		{ { "FaceShape", "Chin" }, &Morfo.Queixo.Valor },
+		{ { "Fat", "Face" }, &Morfo.GordFace.Valor },
+		{ { "Mouth", "Size" }, &Morfo.TamBoca.Valor },
+		{ { "Mouth", "Width" }, &Morfo.LarBoca.Valor },
+		{ { "Eyes", "Size" }, &Morfo.TamOlhos.Valor },
+		{ { "Eyes", "Inclination" }, &Morfo.IncOlhos.Valor },
+		{ { "Nose", "Size" }, &Morfo.TamNariz.Valor },
+		{ { "Nose", "Width" }, &Morfo.LarNariz.Valor },
+		{ { "Nose", "Inclination" }, &Morfo.IncNariz.Valor },
 		{ { "HairShape", "Size" }, &Morfo.TamCabelo.Valor },
 		{ { "HairShape", "Curlyness" }, &Morfo.OndCabelo.Valor },
-		{ { "HairShape", "Baldness" }, &Morfo.Careca }
+		{ { "HairShape", "Baldness" }, &Morfo.Careca },
+		{ { "Clothes", "Nakedness" }, &Morfo.Pelado },
+		{ { "SkinColor", "Melanin" }, &Morfo.SkinMelanin },
+		{ { "SkinColor", "Hue" }, &Morfo.SkinHue },
+		{ { "EyeColor", "Melanin" }, &Morfo.EyesMelanin },
+		{ { "EyeColor", "Hue" }, &Morfo.EyesHue },
+		{ { "HairColor", "Melanin" }, &Morfo.HairMelanin },
+		{ { "HairColor", "Hue" }, &Morfo.HairHue }
 	};
 
 AvatarCustomizer _avatarCustomizer =
 	AvatarCustomizer(_avatarValues);
 
 struct Cores{										//Cores das partes do corpo
-	struct Cor Pele;
-	struct Cor Batom;
-	struct Cor Cabelo;
-	struct Cor Iris;
+	Color Pele;
+	Color Batom;
+	Color Cabelo;
+	Color Iris;
 }Cores;
 
-struct Palheta{										//Indica uma cor a a sua quantidade
-	struct Cor Cor2;
-	int Quant;
-};
+SkinColorInterpolator _skinColorInterpolator =
+	SkinColorInterpolator();
 
-struct P{											//Variaveis para a tela de cores
-	struct Palheta Pele[4];
-	struct Palheta Iris[4];
-	struct Palheta Cabelo[4];
-}P;
+HairColorInterpolator _hairColorInterpolator =
+	HairColorInterpolator();
+
+EyesColorInterpolator _eyesColorInterpolator =
+	EyesColorInterpolator();
 
 struct Janela{										//Variaveis da Janela										
 	int Max_x;
@@ -284,21 +308,48 @@ void Destrincha (int inicio,int fim){
 	gluDeleteTess(tobj);
 }
 
+void DrawOutline(
+	GLenum mode, int start, int end,
+	float width, Color color
+)
+{
+	bool isOutlined = width > 0.0f;
+
+	if (isOutlined)
+	{
+		glLineWidth(width);
+
+		color.Activate();
+
+		glBegin(mode);
+
+		for (int i = start; i <= end; i++)
+		{
+			double x = M[i][0];
+			double y = M[i][1];
+
+			glVertex2d(x, y);
+		}
+
+		glEnd();
+	}
+}
+
 void DesPolig2V(int Qual, struct Des2V Pol){
 	int i,I,S;
 	I=Pol.D.Aux.Inf;
 	S=Pol.D.Aux.Sup;
 
+	float width = Pol.OutlineWidth;
+
+	Color color = Pol.OutlineColor;
+
 	if(!Pol.Fechado){
-		glColor3f(0,0,0);
-		glBegin(GL_LINE_STRIP);//Desenha o Contorno
-			for(i=I;i<=S;i++)
-				glVertex2f(M[i][0],M[i][1]);
-		glEnd();
+		DrawOutline(GL_LINE_STRIP, I, S, width, color);
 	}
 	else{
 		//Desenha o Poligono
-		glColor3f(Pol.C.R,Pol.C.G,Pol.C.B);						
+		Pol.C.Activate();
 		
 		if(Qual)
 		{
@@ -312,15 +363,8 @@ void DesPolig2V(int Qual, struct Des2V Pol){
 					glVertex2f(M[i][0],M[i][1]); 
 			glEnd();
 		}
-		//Desenha o contorno do poligono
-		if(!Pol.SContorno){
-			glColor3f(0,0,0);
-			//Desenha o Contorno
-			glBegin(GL_LINE_LOOP);
-				for(i=I;i<=S;i++)
-					glVertex2f(M[i][0],M[i][1]);
-			glEnd();
-		}
+
+		DrawOutline(GL_LINE_LOOP, I, S, width, color);
 	}
 }
 
@@ -330,290 +374,44 @@ void DesPolig3V(int Qual, struct Des3V Pol)
 	I=Pol.D.Aux.Inf;
 	S=Pol.D.Aux.Sup;
 
+	float width = Pol.OutlineWidth;
+
+	Color color = Pol.OutlineColor;
+
 	if(!Pol.Fechado)
 	{
-		glColor3f(0,0,0);
-		glBegin(GL_LINE_STRIP);//Desenha o Contorno
-			for(i=I;i<=S;i++)
-				glVertex2f((M[i][0]),(M[i][1]));
-		glEnd();
+		DrawOutline(GL_LINE_STRIP, I, S, width, color);
 	}
 	else
 	{
-		glColor3f(Pol.C.R,Pol.C.G,Pol.C.B);
-			glColor3f(Pol.C.R,Pol.C.G,Pol.C.B);
+		Pol.C.Activate();
 			glBegin(GL_POLYGON);//Desenha o Poligono
 				for(i=I;i<=S;i++)
 					glVertex2f((M[i][0]),(M[i][1]));
 			glEnd();
 
-		if(!Pol.SContorno){//Desenha o contorno do poligono
-			glColor3f(0,0,0);
-			glBegin(GL_LINE_LOOP);//Desenha o Contorno
-				for(i=I;i<=S;i++)
-					glVertex2f((M[i][0]),(M[i][1]));
-			glEnd();
-		}
+		DrawOutline(GL_LINE_LOOP, I, S, width, color);
 	}
 }
 
 //FindAgain
 
-void CopiaCor(struct Cor *C1,struct Cor C2){
-	(*C1).R=C2.R;
-	(*C1).G=C2.G;
-	(*C1).B=C2.B;
-}
+void UpdateColors()
+{
+	Cores.Pele =
+		_skinColorInterpolator.GetColor(
+			Morfo.SkinMelanin, Morfo.SkinHue
+		);
 
-void AtivaCor(struct Cor C){
-	glColor3f(C.R,C.G,C.B);
-}
+	Cores.Iris =
+		_eyesColorInterpolator.GetColor(
+			Morfo.EyesMelanin, Morfo.EyesHue
+		);
 
-void BalanciaCor(struct Cor *C1,struct Palheta P[]){
-	int i=0;
-	float total=0;
-	
-	(*C1).R=0;
-	(*C1).G=0;
-	(*C1).B=0;
-
-	for(i=0;i<4;i++){
-		(*C1).R += (P[i].Cor2.R) * (P[i].Quant);
-		(*C1).G += (P[i].Cor2.G) * (P[i].Quant);
-		(*C1).B += (P[i].Cor2.B) * (P[i].Quant);	
-		total += P[i].Quant;
-	}
-	(*C1).R = (float) (*C1).R/total;
-	(*C1).G = (float) (*C1).G/total;
-	(*C1).B = (float) (*C1).B/total;
-}
-
-void TabCor(int x, int y,const char *nome, struct Cor *CorDestino, struct Palheta P[]){
-	int i;
-
-	glColor3f(0.8,0.8,0.8);//Barra Trazeira
-	glBegin(GL_POLYGON);
-		glVertex2f(x+30,y);
-		glVertex2f(x,y+30);
-		glVertex2f(x,y+145);
-		glVertex2f(x+160,y+145);
-		glVertex2f(x+190,y+115);
-		glVertex2f(x+190,y);               
-	glEnd();
-	glColor3f(0,0,0);
-	glBegin(GL_LINE_LOOP);
-		glVertex2f(x+30,y);
-		glVertex2f(x,y+30);
-		glVertex2f(x,y+145);
-		glVertex2f(x+160,y+145);
-		glVertex2f(x+190,y+115);
-		glVertex2f(x+190,y);               
-	glEnd();
-
-	AuxDraw::DrawText(x+10,y+120,0,nome);//Cor tratada
-
-	AtivaCor(*CorDestino);//Cor Atual
-	glBegin(GL_POLYGON);
-		glVertex2f(x+20,y);
-		glVertex2f(x+20,y+20);
-		glVertex2f(x+200,y+20);
-		glVertex2f(x+200,y);               
-	glEnd();
-	glColor3f(0,0,0);
-	glBegin(GL_LINE_LOOP);
-		glVertex2f(x+20,y);
-		glVertex2f(x+20,y+20);
-		glVertex2f(x+200,y+20);
-		glVertex2f(x+200,y);               
-	glEnd();
-
-	for(i=0;i<4;i++){//Cores Disponiveis
-
-		AtivaCor(P[i].Cor2);
-		glBegin(GL_POLYGON);
-		        glVertex2f(x+10+(45*i),y+30+60);
-		        glVertex2f(x+10+(45*i),y+50+60);
-		        glVertex2f(x+45+(45*i),y+50+60);
-		        glVertex2f(x+45+(45*i),y+30+60);               
-		glEnd();
-		glColor3f(0,0,0);
-		glBegin(GL_LINE_LOOP);
-		        glVertex2f(x+10+(45*i),y+30+60);
-		        glVertex2f(x+10+(45*i),y+50+60);
-		        glVertex2f(x+45+(45*i),y+50+60);
-		        glVertex2f(x+45+(45*i),y+30+60);               
-		glEnd();
-		
-		glColor3f(1,1,1);//Simbolo de Igual (Seta Cor)
-		glBegin(GL_POLYGON);
-		        glVertex2f(x+18+(45*i),y+34+60);
-		        glVertex2f(x+18+(45*i),y+38+60);
-		        glVertex2f(x+37+(45*i),y+38+60);
-		        glVertex2f(x+37+(45*i),y+34+60);               
-		glEnd();
-			glBegin(GL_POLYGON);
-		        glVertex2f(x+18+(45*i),y+42+60);
-		        glVertex2f(x+18+(45*i),y+46+60);
-		        glVertex2f(x+37+(45*i),y+46+60);
-		        glVertex2f(x+37+(45*i),y+42+60);               
-		glEnd();
-
-		glColor3f(0,0,0);//Contorno
-		glBegin(GL_LINE_LOOP);
-		        glVertex2f(x+18+(45*i),y+34+60);
-		        glVertex2f(x+18+(45*i),y+38+60);
-		        glVertex2f(x+37+(45*i),y+38+60);
-		        glVertex2f(x+37+(45*i),y+34+60);               
-		glEnd();
-			glBegin(GL_LINE_LOOP);
-		        glVertex2f(x+18+(45*i),y+42+60);
-		        glVertex2f(x+18+(45*i),y+46+60);
-		        glVertex2f(x+37+(45*i),y+46+60);
-		        glVertex2f(x+37+(45*i),y+42+60);               
-		glEnd();
-
-		//(mouse.x>x+10+(45*i))&&
-		//(mouse.x<(x+45+(45*i)))&&
-		//(mouse.y>(y+30+60))&&
-		//(mouse.y<y+50+60)&&
-		//(mouse.b)
-		
-		int a_x = x+10+(45*i);
-		int a_y = y+30+60;
-		
-		int a_d_x = 35;
-		int a_d_y = 20;
-		
-		bool isSelected =
-			BaseComponent::
-				IsClicked(
-					a_x, a_y, a_d_x, a_d_y, _mouseManager
-				);
-		
-		if(isSelected)
-		{
-			P[i].Quant=1;
-			if(i!=0) P[0].Quant=0;
-			if(i!=1) P[1].Quant=0;
-			if(i!=2) P[2].Quant=0;
-			if(i!=3) P[3].Quant=0;
-		}
-
-		AtivaCor(P[i].Cor2);
-		glBegin(GL_POLYGON);
-		        glVertex2f(x+10+(45*i),y+60);
-		        glVertex2f(x+10+(45*i),y+80);
-		        glVertex2f(x+45+(45*i),y+80);
-		        glVertex2f(x+45+(45*i),y+60);               
-		glEnd();
-		glColor3f(0,0,0);
-		glBegin(GL_LINE_LOOP);
-		        glVertex2f(x+10+(45*i),y+60);
-		        glVertex2f(x+10+(45*i),y+80);
-		        glVertex2f(x+45+(45*i),y+80);
-		        glVertex2f(x+45+(45*i),y+60);               
-		glEnd();
-
-		glColor3f(1,1,1);//Simbolo de Mais (Acrescenta Cor)
-		glBegin(GL_POLYGON);
-		        glVertex2f(x+18+(45*i),y+68);
-		        glVertex2f(x+18+(45*i),y+72);
-		        glVertex2f(x+37+(45*i),y+72);
-		        glVertex2f(x+37+(45*i),y+68);               
-		glEnd();
-		glBegin(GL_POLYGON);
-		        glVertex2f(x+25+(45*i),y+63);
-		        glVertex2f(x+25+(45*i),y+77);
-		        glVertex2f(x+30+(45*i),y+77);
-		        glVertex2f(x+30+(45*i),y+63);               
-		glEnd();
-		glColor3f(0,0,0);//Contorno
-		glBegin(GL_LINE_LOOP);
-		        glVertex2f(x+18+(45*i),y+68);
-		        glVertex2f(x+18+(45*i),y+72);
-				glVertex2f(x+25+(45*i),y+72);
-				glVertex2f(x+25+(45*i),y+77);
-				glVertex2f(x+30+(45*i),y+77);
-				glVertex2f(x+30+(45*i),y+72);
-		        glVertex2f(x+37+(45*i),y+72);
-		        glVertex2f(x+37+(45*i),y+68);
-				glVertex2f(x+30+(45*i),y+68);
-				glVertex2f(x+30+(45*i),y+63);
-				glVertex2f(x+25+(45*i),y+63);
-				glVertex2f(x+25+(45*i),y+68);
-		glEnd();
-	
-		
-		// (mouse.x>x+10+(45*i))&&
-		// (mouse.x<(x+45+(45*i)))&&
-		// (mouse.y>(y+60))&&
-		// (mouse.y<y+80)&&(mouse.b)
-		
-		a_y = y+60;
-		
-		isSelected =
-			BaseComponent::
-				IsClicked(
-					a_x, a_y, a_d_x, a_d_y, _mouseManager
-				);
-			
-		if(isSelected)
-		{
-			P[i].Quant+=1;
-		}
-
-		AtivaCor(P[i].Cor2);
-		glBegin(GL_POLYGON);
-		        glVertex2f(x+10+(45*i),y+90-60);
-		        glVertex2f(x+10+(45*i),y+110-60);
-		        glVertex2f(x+45+(45*i),y+110-60);
-		        glVertex2f(x+45+(45*i),y+90-60);               
-		glEnd();
-		glColor3f(0,0,0);
-		glBegin(GL_LINE_LOOP);
-		        glVertex2f(x+10+(45*i),y+90-60);
-		        glVertex2f(x+10+(45*i),y+110-60);
-		        glVertex2f(x+45+(45*i),y+110-60);
-		        glVertex2f(x+45+(45*i),y+90-60);               
-		glEnd();
-
-		glColor3f(1,1,1);//Simbolo de Menos (Retira Cor)
-		glBegin(GL_POLYGON);
-		        glVertex2f(x+18+(45*i),y+98-60);
-		        glVertex2f(x+18+(45*i),y+102-60);
-		        glVertex2f(x+37+(45*i),y+102-60);
-		        glVertex2f(x+37+(45*i),y+98-60);               
-		glEnd();
-
-		glColor3f(0,0,0);//Contorno
-		glBegin(GL_LINE_LOOP);
-		        glVertex2f(x+18+(45*i),y+98-60);
-		        glVertex2f(x+18+(45*i),y+102-60);
-		        glVertex2f(x+37+(45*i),y+102-60);
-		        glVertex2f(x+37+(45*i),y+98-60);               
-		glEnd();
-		
-		// (mouse.x>x+10+(45*i))&&
-		// (mouse.x<(x+45+(45*i)))&&
-		// (mouse.y>(y+90-60))&&
-		// (mouse.y<y+110-60)&&
-		// (mouse.b)
-		
-		a_y = y+90-60;
-		
-		isSelected =
-			BaseComponent::
-				IsClicked(
-					a_x, a_y, a_d_x, a_d_y, _mouseManager
-				);
-			
-		if(isSelected)
-		{
-			P[i].Quant-=1;
-			if(P[i].Quant<0) P[i].Quant=0;
-		}
-		BalanciaCor(CorDestino,P);
-	}
+	Cores.Cabelo =
+		_hairColorInterpolator.GetColor(
+			Morfo.HairMelanin, Morfo.HairHue
+		);
 }
 
 void CreateAndRunButton(
@@ -633,6 +431,18 @@ void CreateAndRunButton(
 }
 
 //Salva as configuracoes do usuario
+//The values at 0 are not saved
+
+void SaveValue(FILE *file, const char *tag, float value)
+{
+	bool isNotZero = value != 0.0f;
+
+	if (isNotZero)
+	{
+		fprintf(file, "\n<%s>%f</%s>", tag, value, tag);
+	}
+}
+
 void Salvar(const char* Nome, char* s){
 	
 	FILE *arq;									
@@ -647,10 +457,18 @@ void Salvar(const char* Nome, char* s){
 	}else{
 		fputs("<?xml  version=\"1.0\" encoding=\"UTF-8\"?>",arq);
 
-		fputs("\n<cv sexo=\"",arq);
-		if(!Morfo.Sexo) fputs("f",arq);
-		else		   fputs("m",arq);
-		fputs("\">",arq);
+		fputs("\n<cv version=\"0.2\">", arq);
+
+		float gender = -1.0f;
+
+		bool isMan = Morfo.Gender > 0.0f;
+
+		if (isMan)
+		{
+			gender = 1.0f;
+		}
+
+		SaveValue(arq, "gender", gender);
 		
 		if(Morfo.Altura.Valor){
 			fputs("\n<altura>",arq);
@@ -659,7 +477,7 @@ void Salvar(const char* Nome, char* s){
 			fputs("</altura>",arq);
 		}
 		
-		if((Morfo.TamPeitos.Valor)&&(!Morfo.Sexo)){
+		if((Morfo.TamPeitos.Valor)&&(!Morfo.Gender)){
 			fputs("\n<seios>",arq);
 			sprintf(Limpo,"%f",Morfo.TamPeitos.Valor);
 			fputs(Limpo,arq);
@@ -730,50 +548,17 @@ void Salvar(const char* Nome, char* s){
 			fputs("</queixo>",arq);
 		}
 
-		if((P.Pele[0].Quant!=1)||(P.Pele[1].Quant!=1)||(P.Pele[2].Quant!=1)||(P.Pele[3].Quant!=1)){
-			
-			fputs("\n<pele>",arq);
-			
-			/*fputs("<cor R=\"",arq);
-			sprintf(Limpo,"%f",Cores.Pele.R);
-			fputs(Limpo,arq);
-			fputs("\" G=\"",arq);
-			sprintf(Limpo,"%f",Cores.Pele.G);
-			fputs(Limpo,arq);
-			fputs("\" B=\"",arq);
-			sprintf(Limpo,"%f",Cores.Pele.B);
-			fputs(Limpo,arq);
-			fputs("\">\n",arq);*/
+		bool isSkinChanged =
+			Morfo.SkinMelanin || Morfo.SkinHue;
 
-			if(P.Pele[0].Quant){
-				fputs("\n<branca>",arq);
-				sprintf(Limpo,"%f",(float)P.Pele[0].Quant);
-				fputs(Limpo,arq);
-				fputs("</branca>",arq);
-			}
+		if (isSkinChanged)
+		{
+			fputs("\n<pele>", arq);
 
-			if(P.Pele[1].Quant){
-				fputs("\n<indigena>",arq);
-				sprintf(Limpo,"%f",(float)P.Pele[1].Quant);
-				fputs(Limpo,arq);
-				fputs("</indigena>",arq);
-			}
+			SaveValue(arq, "melanin", Morfo.SkinMelanin);
+			SaveValue(arq, "hue", Morfo.SkinHue);
 
-			if(P.Pele[2].Quant){
-				fputs("\n<negra>",arq);
-				sprintf(Limpo,"%f",(float)P.Pele[2].Quant);
-				fputs(Limpo,arq);
-				fputs("</negra>",arq);
-			}
-
-			if(P.Pele[3].Quant){
-				fputs("\n<oriental>",arq);
-				sprintf(Limpo,"%f",(float)P.Pele[3].Quant);
-				fputs(Limpo,arq);
-				fputs("</oriental>",arq);
-			}
-
-			fputs("</pele>",arq);
+			fputs("</pele>", arq);
 		}
 
 		if((Morfo.TamBoca.Valor)||(Morfo.LarBoca.Valor)){
@@ -819,7 +604,12 @@ void Salvar(const char* Nome, char* s){
 			fputs("</nariz>",arq);
 		}
 		
-		if(Morfo.TamOlhos.Valor||Morfo.IncOlhos.Valor||(P.Iris[0].Quant!=1)||(P.Iris[1].Quant!=1)||(P.Iris[2].Quant!=1)||(P.Iris[3].Quant!=1)){
+		bool isEyesChanged =
+			Morfo.TamOlhos.Valor || Morfo.IncOlhos.Valor ||
+			Morfo.EyesMelanin || Morfo.EyesHue;
+
+		if (isEyesChanged)
+		{
 			
 			fputs("\n<olhos>",arq);
 			
@@ -835,39 +625,18 @@ void Salvar(const char* Nome, char* s){
 				fputs("</inclinacao>",arq);
 			}
 			
-			if((P.Iris[0].Quant!=1)||(P.Iris[1].Quant!=1)||(P.Iris[2].Quant!=1)||(P.Iris[3].Quant!=1)){
-				if(P.Iris[0].Quant){
-					fputs("\n<negros>",arq);
-					sprintf(Limpo,"%f",(float)P.Iris[0].Quant);
-					fputs(Limpo,arq);
-					fputs("</negros>",arq);
-				}
-				
-				if(P.Iris[1].Quant){
-					fputs("\n<verdes>",arq);
-					sprintf(Limpo,"%f",(float)P.Iris[1].Quant);
-					fputs(Limpo,arq);
-					fputs("</verdes>",arq);
-				}
+			SaveValue(arq, "melanin", Morfo.EyesMelanin);
+			SaveValue(arq, "hue", Morfo.EyesHue);
 
-				if(P.Iris[2].Quant){
-					fputs("\n<azuis>",arq);
-					sprintf(Limpo,"%f",(float)P.Iris[2].Quant);
-					fputs(Limpo,arq);
-					fputs("</azuis>",arq);
-				}
-
-				if(P.Iris[3].Quant){
-					fputs("\n<castanhos>",arq);
-					sprintf(Limpo,"%f",(float)P.Iris[3].Quant);
-					fputs(Limpo,arq);
-					fputs("</castanhos>",arq);
-				}
-			}
 			fputs("</olhos>",arq);
 		}
 		
-		if((Morfo.TamCabelo.Valor)||(Morfo.OndCabelo.Valor)||(P.Cabelo[0].Quant!=1)||(P.Cabelo[1].Quant!=1)||(P.Cabelo[2].Quant!=1)||(P.Cabelo[3].Quant!=1)){
+		bool isHairChanged =
+			Morfo.TamCabelo.Valor || Morfo.OndCabelo.Valor ||
+			Morfo.HairMelanin || Morfo.HairHue;
+
+		if (isHairChanged)
+		{
 			
 			fputs("\n<cabelos>",arq);
 
@@ -883,35 +652,9 @@ void Salvar(const char* Nome, char* s){
 				fputs("</ondulacao>",arq);
 			}
 
-			if((P.Cabelo[0].Quant!=1)||(P.Cabelo[1].Quant!=1)||(P.Cabelo[2].Quant!=1)||(P.Cabelo[3].Quant!=1)){
-				if(P.Cabelo[0].Quant){
-					fputs("\n<negros>",arq);
-					sprintf(Limpo,"%f",(float)P.Cabelo[0].Quant);
-					fputs(Limpo,arq);
-					fputs("</negros>",arq);
-				}
-				
-				if(P.Cabelo[1].Quant){
-					fputs("\n<castanhos>",arq);
-					sprintf(Limpo,"%f",(float)P.Cabelo[1].Quant);
-					fputs(Limpo,arq);
-					fputs("</castanhos>",arq);
-				}
+			SaveValue(arq, "melanin", Morfo.HairMelanin);
+			SaveValue(arq, "hue", Morfo.HairHue);
 
-				if(P.Cabelo[2].Quant){
-					fputs("\n<loiros>",arq);
-					sprintf(Limpo,"%f",(float)P.Cabelo[2].Quant);
-					fputs(Limpo,arq);
-					fputs("</loiros>",arq);
-				}
-
-				if(P.Cabelo[3].Quant){
-					fputs("\n<ruivos>",arq);
-					sprintf(Limpo,"%f",(float)P.Cabelo[3].Quant);
-					fputs(Limpo,arq);
-					fputs("</ruivos>",arq);
-				}
-			}
 			fputs("</cabelos>",arq);
 		}
 
@@ -1114,26 +857,6 @@ void Arquivo(char *s){
 		if(!strcmp(Funcao,"Cancela")) strcpy(s,"");
 	}
 }
-
-float Barra(int x, int y, int* p, const char* s)
-{
-	Slider slider = Slider(x, y, s);
-
-	float lastValue = (float)*p / 50.0f;
-
-	slider.SetValue(lastValue);
-
-	slider.Run(_mouseManager);
-
-	float value = slider.GetValue();
-
-	float offset = std::round(value * 50.0f);
-
-	*p = (int)offset;
-
-	return value;
-}
-
 
 void Proporcao(float valor,float *Co,float *Ca){//Ajusta a proporcao entre o corpo e a cabeca
 	if(valor <0){
@@ -1431,19 +1154,6 @@ void Importa3V(struct Des3V Lista[], const char *nome)
 	}
 }
 
-void CorZero(){
-	int i;
-	if((P.Cabelo[0].Quant == 0)&&(P.Cabelo[1].Quant==0)&&(P.Cabelo[2].Quant==0)&&(P.Cabelo[3].Quant==0)){
-		for(i=0;i<4;i++) P.Cabelo[i].Quant=1;
-	}
-	if((P.Iris[0].Quant == 0)&&(P.Iris[1].Quant==0)&&(P.Iris[2].Quant==0)&&(P.Iris[3].Quant==0)){
-		for(i=0;i<4;i++) P.Iris[i].Quant=1;
-	}
-	if((P.Pele[0].Quant == 0)&&(P.Pele[1].Quant==0)&&(P.Pele[2].Quant==0)&&(P.Pele[3].Quant==0)){
-		for(i=0;i<4;i++) P.Pele[i].Quant=1;
-	}
-}
-
 void MoveMouseBotaoPressionado(int x, int y)
 {
 	// mouse.x_ant=mouse.x;
@@ -1502,48 +1212,172 @@ void AlteraTamanhoJanela(GLsizei L, GLsizei A)
 	 Janela.y=A;
 }
 
-void SetaCor(struct Cor *C,float R,float G,float B){
-	(*C).R=R;
-	(*C).G=G;
-	(*C).B=B;
+void Colore2V(struct Des2V *Poligono,Color Preenchimento){
+	(*Poligono).C=Preenchimento;
 }
 
-void Colore2V(struct Des2V *Poligono,struct Cor Preenchimento){
-	(*Poligono).C.R=Preenchimento.R;
-	(*Poligono).C.G=Preenchimento.G;
-	(*Poligono).C.B=Preenchimento.B;
+void Colore3V(struct Des3V *Poligono,Color Preenchimento){
+	(*Poligono).C=Preenchimento;
 }
 
-void Colore3V(struct Des3V *Poligono,struct Cor Preenchimento){
-	(*Poligono).C.R=Preenchimento.R;
-	(*Poligono).C.G=Preenchimento.G;
-	(*Poligono).C.B=Preenchimento.B;
-}
-
-void ColoreGrupo2V(struct Des2V Poligono[],struct Cor Preenchimento,int Quant){
+void ColoreGrupo2V(struct Des2V Poligono[],Color Preenchimento,int Quant){
 	int i;
 	for(i=0;i<Quant;i++){
-		Poligono[i].C.R=Preenchimento.R;
-		Poligono[i].C.G=Preenchimento.G;
-		Poligono[i].C.B=Preenchimento.B;
+		Poligono[i].C=Preenchimento;
 	}
 }
 
-void ColoreGrupo3V(struct Des3V Poligono[],struct Cor Preenchimento,int Quant){
+void ColoreGrupo3V(struct Des3V Poligono[],Color Preenchimento,int Quant){
 	int i;
 	for(i=0;i<Quant;i++){
-		Poligono[i].C.R=Preenchimento.R;
-		Poligono[i].C.G=Preenchimento.G;
-		Poligono[i].C.B=Preenchimento.B;
+		Poligono[i].C=Preenchimento;
 	}
 }
 
-struct Cor MisturaCor(struct Cor Cor1,struct Cor Cor2,float t){
-	struct Cor Aux;
-	Aux.R=(Cor1.R)*(1-t)+(Cor2.R)*t;
-	Aux.G=(Cor1.G)*(1-t)+(Cor2.G)*t;
-	Aux.B=(Cor1.B)*(1-t)+(Cor2.B)*t;
-	return Aux;
+void SetOutlineWidth(Des2V group[], int size, float width)
+{
+	for (int i = 0; i < size; i++)
+	{
+		group[i].OutlineWidth = width;
+	}
+}
+
+void SetOutlineWidth(Des3V group[], int size, float width)
+{
+	for (int i = 0; i < size; i++)
+	{
+		group[i].OutlineWidth = width;
+	}
+}
+
+void FillMouthColors()
+{
+	Color white = Color(1.0f, 1.0f, 1.0f);
+
+	//The lipstick is blended with the color of the skin
+
+	Color mouth =
+		Color::BlendColors(
+			0.3f, Cores.Pele, Cores.Batom
+		);
+
+	Color mouthShine =
+		Color::BlendColors(0.3f, mouth, white);
+
+	ColoreGrupo2V(Mulher.Boca, mouth, 9);
+
+	Colore2V(&Mulher.Boca[8], mouthShine);
+}
+
+void FillIrisColors()
+{
+	Color iris = Cores.Iris;
+
+	Color white = Color(1.0f, 1.0f, 1.0f);
+	Color black = Color(0.0f, 0.0f, 0.0f);
+
+	Color irisBlended =
+		Color::BlendColors(0.4f, iris, white);
+
+	Color irisOutline =
+		Color::BlendColors(0.6f, iris, black);
+
+	Colore2V(&Mulher.Olhos[8], iris);
+	Colore2V(&Mulher.Olhos[9], iris);
+	Colore2V(&Mulher.Olhos[12], irisBlended);
+	Colore2V(&Mulher.Olhos[13], irisBlended);
+
+	Mulher.Olhos[8].OutlineColor = irisOutline;
+	Mulher.Olhos[9].OutlineColor = irisOutline;
+
+	Colore2V(&Homem.Olhos[2], iris);
+	Colore2V(&Homem.Olhos[4], iris);
+	Colore2V(&Homem.Olhos[7], irisBlended);
+	Colore2V(&Homem.Olhos[8], irisBlended);
+
+	Homem.Olhos[2].OutlineColor = irisOutline;
+	Homem.Olhos[4].OutlineColor = irisOutline;
+}
+
+//The files without a version are from 0.1
+
+bool GetIsOldVersion(const char *text)
+{
+	const char *version = strstr(text, "<cv version=");
+
+	return version == nullptr;
+}
+
+float ReadValue(char *text, const char *tag)
+{
+	char valueText[1000];
+
+	AuxStr::Atributo(text, tag, valueText);
+
+	double value = atof(valueText);
+
+	return (float)value;
+}
+
+void ReadGenderAndColors(char *text)
+{
+	float gender = ReadValue(text, "gender");
+
+	bool isMan = gender > 0.0f;
+
+	Morfo.Gender = (float)isMan;
+
+	char skin[1000];
+	char eyes[1000];
+	char hair[1000];
+
+	AuxStr::Atributo(text, "pele", skin);
+	AuxStr::Atributo(text, "olhos", eyes);
+	AuxStr::Atributo(text, "cabelos", hair);
+
+	Morfo.SkinMelanin = ReadValue(skin, "melanin");
+	Morfo.SkinHue = ReadValue(skin, "hue");
+
+	Morfo.EyesMelanin = ReadValue(eyes, "melanin");
+	Morfo.EyesHue = ReadValue(eyes, "hue");
+
+	Morfo.HairMelanin = ReadValue(hair, "melanin");
+	Morfo.HairHue = ReadValue(hair, "hue");
+}
+
+void ReadOldGenderAndColors(char *text)
+{
+	char *attribute = strstr(text, "sexo");
+
+	//The letter comes after sexo="
+
+	char gender = attribute[6];
+
+	bool isMan = gender != 'f';
+
+	Morfo.Gender = (float)isMan;
+
+	Color skin = AuxOldColors::GetSkinColor(text);
+	Color eyes = AuxOldColors::GetEyesColor(text);
+	Color hair = AuxOldColors::GetHairColor(text);
+
+	std::vector<float> skinValues =
+		_skinColorInterpolator.GetClosestValues(skin);
+
+	Morfo.SkinMelanin = skinValues[0];
+	Morfo.SkinHue = skinValues[1];
+
+	std::vector<float> eyesValues =
+		_eyesColorInterpolator.GetClosestValues(eyes);
+
+	Morfo.EyesMelanin = eyesValues[0];
+	Morfo.EyesHue = eyesValues[1];
+
+	std::vector<float> hairValues =
+		_hairColorInterpolator.GetClosestValues(hair);
+
+	Morfo.HairMelanin = hairValues[0];
+	Morfo.HairHue = hairValues[1];
 }
 
 void Abrir(const char* Nome, char* s){
@@ -1560,31 +1394,24 @@ void Abrir(const char* Nome, char* s){
 	if((arq=fopen(Limpo,"rt"))==NULL){
 	}else{
 		float g_tronco, g_pernas, m_tronco, m_pernas, g_face;
-		int inicio;
-		char sexo;
-		struct Cor CAux;
-		SetaCor(&CAux,1,1,1);//Cor Branca
 
 		Arq_Ler(arq,texto);
 
-		{//Sexo
-			inicio=strstr(texto,"sexo")-texto+6;
-			sexo=texto[inicio];
-			if(sexo=='f') Morfo.Sexo=0;
-			else Morfo.Sexo=1;
+		bool isOldVersion = GetIsOldVersion(texto);
 
-			bool isMan = Morfo.Sexo == 1;
-
-			_genderToggle.SetIsOn(isMan);
-
-			strcpy(aux1,"");
-			strcpy(aux2,"");
+		if (isOldVersion)
+		{
+			ReadOldGenderAndColors(texto);
 		}
+		else
+		{
+			ReadGenderAndColors(texto);
+		}
+
 		{//Altura
 			AuxStr::Atributo(texto,"altura",aux1);
 			AuxStr::Valor(aux1,aux2);
 			Morfo.Altura.Valor = atof(aux2);
-			Morfo.Altura.Desloc=(int)(Morfo.Altura.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1592,7 +1419,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"seios",aux1);
 			AuxStr::Valor(aux1,aux2);
 			Morfo.TamPeitos.Valor = atof(aux2);
-			Morfo.TamPeitos.Desloc=(int)(Morfo.TamPeitos.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1600,7 +1426,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"musculos",aux1);
 			AuxStr::Valor(aux1,aux2);
 			Morfo.Musculos.Valor = atof(aux2);
-			Morfo.Musculos.Desloc=(int)(Morfo.Musculos.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1609,7 +1434,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(aux1,"tronco",aux2);
 			Morfo.MuscTronco.Valor = atof(aux2);
 			m_tronco=(Morfo.Musculos.Valor + Morfo.MuscTronco.Valor)/2;
-			Morfo.MuscTronco.Desloc=(int)(Morfo.MuscTronco.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1618,7 +1442,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(aux1,"pernas",aux2);
 			Morfo.MuscPernas.Valor = atof(aux2);
 			m_pernas=(Morfo.Musculos.Valor + Morfo.MuscPernas.Valor)/2;
-			Morfo.MuscPernas.Desloc=(int)(Morfo.MuscPernas.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1626,7 +1449,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"gordura",aux1);
 			AuxStr::Valor(aux1,aux2);
 			Morfo.Gordura.Valor = atof(aux2);
-			Morfo.Gordura.Desloc=(int)(Morfo.Gordura.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1635,7 +1457,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(aux1,"tronco",aux2);
 			Morfo.GordTronco.Valor = atof(aux2);
 			g_tronco=(Morfo.Gordura.Valor + Morfo.GordTronco.Valor)/2;
-			Morfo.GordTronco.Desloc=(int)(Morfo.GordTronco.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1644,7 +1465,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(aux1,"pernas",aux2);
 			Morfo.GordPernas.Valor = atof(aux2);
 			g_pernas=(Morfo.Gordura.Valor + Morfo.GordPernas.Valor)/2;
-			Morfo.GordPernas.Desloc=(int)(Morfo.GordPernas.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1653,7 +1473,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(aux1,"face",aux2);
 			Morfo.GordFace.Valor = atof(aux2);
 			g_face=(Morfo.Gordura.Valor + Morfo.GordFace.Valor)/2;
-			Morfo.GordFace.Desloc=(int)(Morfo.GordFace.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1661,7 +1480,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"queixo",aux1);
 			AuxStr::Valor(aux1,aux2);
 			Morfo.Queixo.Valor = atof(aux2);
-			Morfo.Queixo.Desloc=(int)(Morfo.Queixo.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1669,7 +1487,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"boca",aux1);
 			AuxStr::Valor(aux1,aux2);
 			Morfo.TamBoca.Valor = atof(aux2);
-			Morfo.TamBoca.Desloc=(int)(Morfo.TamBoca.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1677,7 +1494,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"boca",aux1);
 			AuxStr::Atributo(aux1,"largura",aux2);
 			Morfo.LarBoca.Valor = atof(aux2);
-			Morfo.LarBoca.Desloc=(int)(Morfo.LarBoca.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1685,7 +1501,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"olhos",aux1);
 			AuxStr::Valor(aux1,aux2);
 			Morfo.TamOlhos.Valor = atof(aux2);
-			Morfo.TamOlhos.Desloc=(int)(Morfo.TamOlhos.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1693,7 +1508,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"olhos",aux1);
 			AuxStr::Atributo(aux1,"inclinacao",aux2);
 			Morfo.IncOlhos.Valor = atof(aux2);
-			Morfo.IncOlhos.Desloc=(int)(Morfo.IncOlhos.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1701,7 +1515,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"nariz",aux1);
 			AuxStr::Valor(aux1,aux2);
 			Morfo.TamNariz.Valor = atof(aux2);
-			Morfo.TamNariz.Desloc=(int)(Morfo.TamNariz.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1709,7 +1522,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"nariz",aux1);
 			AuxStr::Atributo(aux1,"largura",aux2);
 			Morfo.LarNariz.Valor = atof(aux2);
-			Morfo.LarNariz.Desloc=(int)(Morfo.LarNariz.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1717,7 +1529,6 @@ void Abrir(const char* Nome, char* s){
 			AuxStr::Atributo(texto,"nariz",aux1);
 			AuxStr::Atributo(aux1,"inclinacao",aux2);
 			Morfo.IncNariz.Valor = atof(aux2);
-			Morfo.IncNariz.Desloc=(int)(Morfo.IncNariz.Valor*50);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
 		}
@@ -1734,68 +1545,6 @@ void Abrir(const char* Nome, char* s){
 			Morfo.OndCabelo.Valor = atof(aux2);
 			strcpy(aux1,"");
 			strcpy(aux2,"");
-		}
-		{//Cor da Pele
-			AuxStr::Atributo(texto,"pele",aux1);
-
-			AuxStr::Atributo(aux1,"branca",aux2);
-			P.Pele[0].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			AuxStr::Atributo(aux1,"indigena",aux2);
-			P.Pele[1].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			AuxStr::Atributo(aux1,"negra",aux2);
-			P.Pele[2].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			AuxStr::Atributo(aux1,"oriental",aux2);
-			P.Pele[3].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			strcpy(aux1,"");
-		}
-		//Cor dos Cabelos
-		{
-			AuxStr::Atributo(texto,"cabelos",aux1);
-
-			AuxStr::Atributo(aux1,"negros",aux2);
-			P.Cabelo[0].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			AuxStr::Atributo(aux1,"castanhos",aux2);
-			P.Cabelo[1].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			AuxStr::Atributo(aux1,"loiros",aux2);
-			P.Cabelo[2].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			AuxStr::Atributo(aux1,"ruivos",aux2);
-			P.Cabelo[3].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			strcpy(aux1,"");
-		}
-		//Cor dos Olhos
-		{
-			AuxStr::Atributo(texto,"olhos",aux1);
-
-			AuxStr::Atributo(aux1,"negros",aux2);
-			P.Iris[0].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			AuxStr::Atributo(aux1,"verdes",aux2);
-			P.Iris[1].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			AuxStr::Atributo(aux1,"azuis",aux2);
-			P.Iris[2].Quant = atof(aux2);
-			strcpy(aux2,"");
-
-			AuxStr::Atributo(aux1,"castanhos",aux2);
-			P.Iris[3].Quant = atof(aux2);
 		}
 		//Associa Altura
 		{
@@ -1844,11 +1593,7 @@ void Abrir(const char* Nome, char* s){
 		}
 		//Colore
 		{
-			CorZero();//Gerencia o caso de todas as cores serem 0
-
-			BalanciaCor(&Cores.Pele,P.Pele);
-			BalanciaCor(&Cores.Cabelo,P.Cabelo);
-			BalanciaCor(&Cores.Iris,P.Iris);
+			UpdateColors();
 
 			ColoreGrupo2V(Mulher.Bracos,Cores.Pele,4);
 			ColoreGrupo2V(Mulher.Pernas,Cores.Pele,10);
@@ -1859,16 +1604,11 @@ void Abrir(const char* Nome, char* s){
 
 			ColoreGrupo2V(Mulher.Cabeca,Cores.Pele,5);
 			Colore3V(&Mulher.Nariz[5],Cores.Pele);
-			ColoreGrupo2V(Mulher.Boca,MisturaCor(Cores.Pele,Cores.Batom,0.3),9);//Mistura o Batom com a cor da pele
-			Colore2V(&Mulher.Boca[8],MisturaCor(MisturaCor(Cores.Pele,Cores.Batom,0.3),CAux,0.3));//Da o reflexo da boca
+
+			FillMouthColors();
 
 			ColoreGrupo2V(CabeloFem.Cabelot,Cores.Cabelo,3);
 			ColoreGrupo2V(CabeloFem.Cabelof,Cores.Cabelo,5);
-
-			Colore2V(&Mulher.Olhos[8],Cores.Iris);
-			Colore2V(&Mulher.Olhos[9],Cores.Iris);
-			Colore2V(&Mulher.Olhos[12],MisturaCor(Cores.Iris,CAux,0.4));
-			Colore2V(&Mulher.Olhos[13],MisturaCor(Cores.Iris,CAux,0.4));
 		}{
 			ColoreGrupo2V(Homem.Bracos,Cores.Pele,4);
 			ColoreGrupo2V(Homem.Pernas,Cores.Pele,10);
@@ -1882,12 +1622,9 @@ void Abrir(const char* Nome, char* s){
 
 			ColoreGrupo2V(CabeloMasc.Cabelot,Cores.Cabelo,3);
 			ColoreGrupo2V(CabeloMasc.Cabelof,Cores.Cabelo,5);
-
-			Colore2V(&Homem.Olhos[2],Cores.Iris);
-			Colore2V(&Homem.Olhos[4],Cores.Iris);
-			Colore2V(&Homem.Olhos[7],MisturaCor(Cores.Iris,CAux,0.4));
-			Colore2V(&Homem.Olhos[8],MisturaCor(Cores.Iris,CAux,0.4));
 		}
+
+		FillIrisColors();
 
 		std::vector<InterpolationCommand> commands =
 			_avatarCustomizer.GetInterpolations();
@@ -1903,9 +1640,9 @@ void Abrir(const char* Nome, char* s){
 }
 
 
-    struct Cor C111;//Cor Braca
-	struct Cor C000;// Cor Negra
-	struct Cor C001;// Cor Azul
+Color C111 = Color(1.0f, 1.0f, 1.0f);//Cor Branca
+Color C000 = Color(0.0f, 0.0f, 0.0f);//Cor Negra
+Color C001 = Color(0.0f, 0.0f, 1.0f);//Cor Azul
  
 void Inicializa (void){
 	
@@ -1915,51 +1652,15 @@ void Inicializa (void){
 	//glLineStipple(3,0xcccc);
 	//glShadeModel(GL_FLAT);
 	//glPointSize(1000.0);
-	glLineWidth(2);
+	glLineWidth(DEFAULT_OUTLINE_WIDTH);
 
-	Morfo.Sexo=0;
+	Morfo.Gender=0;
     
     Morfo.Pelado=1;
     
-	//Seta Valores da Tabela de Cores da Pele
-	SetaCor(&P.Pele[0].Cor2,1.0 ,0.9 ,0.8);
-	SetaCor(&P.Pele[1].Cor2,0.8 ,0.4 ,0.2);
-	SetaCor(&P.Pele[2].Cor2,0.3 ,0.1 ,0);
-	SetaCor(&P.Pele[3].Cor2,1.0 ,0.87,0.55);
-	
-	P.Pele[0].Quant=1;
-	P.Pele[1].Quant=1;
-	P.Pele[2].Quant=1;
-	P.Pele[3].Quant=1;
+	Cores.Batom = Color(1.0f, 0.0f, 0.0f);
 
-
-	BalanciaCor(&Cores.Pele,P.Pele);//Seta a Cor atual da pele
-	
-	SetaCor(&P.Iris[0].Cor2,0    ,0   ,0);//Seta Valores da Tabela de Cores da Pele
-	SetaCor(&P.Iris[1].Cor2,0    ,0.5 ,0);
-	SetaCor(&P.Iris[2].Cor2,0    ,0   ,0.7);
-	SetaCor(&P.Iris[3].Cor2,0.47 ,0.27,0 );
-	
-	P.Iris[0].Quant=1;
-	P.Iris[1].Quant=1;
-	P.Iris[2].Quant=1;
-	P.Iris[3].Quant=1;
-
-	BalanciaCor(&Cores.Iris,P.Iris);
-
-	SetaCor(&P.Cabelo[0].Cor2,0,  0,  0);
-	SetaCor(&P.Cabelo[1].Cor2,0.4,0.2,0.2);
-	SetaCor(&P.Cabelo[2].Cor2,1.0,1.0,0);
-	SetaCor(&P.Cabelo[3].Cor2,1.0,0  ,0);
-
-	P.Cabelo[0].Quant=1;
-	P.Cabelo[1].Quant=1;
-	P.Cabelo[2].Quant=1;
-	P.Cabelo[3].Quant=1;
-
-	BalanciaCor(&Cores.Cabelo,P.Cabelo);
-
-	SetaCor(&Cores.Batom,1,0,0);
+	UpdateColors();
 	
 	
 	Importa2V(Mulher.Bracos,"Mulher/Bracos");//Importa os desenhos Chaves
@@ -2003,104 +1704,119 @@ void Inicializa (void){
 		M[i][2]=0;
 	}
 	
-	Mulher.Pernas[2].SContorno=1;//retira o contorno de poligonos especificos
+	//The lines inside the face are thinner
 
-	Mulher.Pes[2].SContorno=1;
-	Mulher.Pes[3].SContorno=1;
-	Mulher.Pes[6].SContorno=1;
-	Mulher.Pes[7].SContorno=1;
+	float earsWidth = 1.0f;
+	float noseWidth = 1.5f;
+	float mouthWidth = 1.5f;
+	float eyelidsWidth = 1.5f;
+	float irisWidth = 1.0f;
 
-	Mulher.Tronco[2].SContorno=1;
-	Mulher.Tronco[3].SContorno=1;
-	Mulher.Tronco[4].SContorno=1;
+	SetOutlineWidth(Mulher.Cabeca, 2, earsWidth);
+	SetOutlineWidth(Mulher.Nariz, 6, noseWidth);
+	SetOutlineWidth(Mulher.Boca, 9, mouthWidth);
+	SetOutlineWidth(Mulher.Olhos, 14, eyelidsWidth);
 
-	Mulher.Bacia[0].SContorno=1;
-	Mulher.Bacia[1].SContorno=1;
+	Mulher.Olhos[8].OutlineWidth = irisWidth;
+	Mulher.Olhos[9].OutlineWidth = irisWidth;
+
+	SetOutlineWidth(Homem.Cabeca, 2, earsWidth);
+	SetOutlineWidth(Homem.Nariz, 6, noseWidth);
+	SetOutlineWidth(Homem.Boca, 3, mouthWidth);
+	SetOutlineWidth(Homem.Olhos, 12, eyelidsWidth);
+
+	Homem.Olhos[2].OutlineWidth = irisWidth;
+	Homem.Olhos[4].OutlineWidth = irisWidth;
+
+	//These polygons have no outline
+
+	Mulher.Pernas[2].OutlineWidth = 0.0f;
+
+	Mulher.Pes[2].OutlineWidth = 0.0f;
+	Mulher.Pes[3].OutlineWidth = 0.0f;
+	Mulher.Pes[6].OutlineWidth = 0.0f;
+	Mulher.Pes[7].OutlineWidth = 0.0f;
+
+	Mulher.Tronco[2].OutlineWidth = 0.0f;
+	Mulher.Tronco[3].OutlineWidth = 0.0f;
+	Mulher.Tronco[4].OutlineWidth = 0.0f;
+
+	Mulher.Bacia[0].OutlineWidth = 0.0f;
+	Mulher.Bacia[1].OutlineWidth = 0.0f;
 		
-	Mulher.Peitos[2].SContorno=1;
-	Mulher.Peitos[3].SContorno=1;
+	Mulher.Peitos[2].OutlineWidth = 0.0f;
+	Mulher.Peitos[3].OutlineWidth = 0.0f;
 
-	Homem.Pernas[9].SContorno=1;
+	Homem.Pernas[9].OutlineWidth = 0.0f;
 
-	Homem.Pes[2].SContorno=1;
-	Homem.Pes[3].SContorno=1;
-	Homem.Pes[6].SContorno=1;
-	Homem.Pes[7].SContorno=1;
+	Homem.Pes[2].OutlineWidth = 0.0f;
+	Homem.Pes[3].OutlineWidth = 0.0f;
+	Homem.Pes[6].OutlineWidth = 0.0f;
+	Homem.Pes[7].OutlineWidth = 0.0f;
 
-	Homem.Tronco[2].SContorno=1;
-	Homem.Tronco[3].SContorno=1;
-	Homem.Tronco[4].SContorno=1;
+	Homem.Tronco[2].OutlineWidth = 0.0f;
+	Homem.Tronco[3].OutlineWidth = 0.0f;
+	Homem.Tronco[4].OutlineWidth = 0.0f;
 
-	Homem.Bacia[0].SContorno=1;
-	Homem.Bacia[1].SContorno=1;
+	Homem.Bacia[0].OutlineWidth = 0.0f;
+	Homem.Bacia[1].OutlineWidth = 0.0f;
 		
-	Homem.Peitoral[2].SContorno=1;
-	Homem.Peitoral[3].SContorno=1;
+	Homem.Peitoral[2].OutlineWidth = 0.0f;
+	Homem.Peitoral[3].OutlineWidth = 0.0f;
 
 
-	Mulher.Cabeca[4].SContorno=1;
+	Mulher.Cabeca[4].OutlineWidth = 0.0f;
 
-	Homem.Cabeca[4].SContorno=1;
+	Homem.Cabeca[4].OutlineWidth = 0.0f;
 
-	CabeloFem.Sobrancelhas[0].SContorno=1;
-	CabeloFem.Sobrancelhas[1].SContorno=1;
+	CabeloFem.Sobrancelhas[0].OutlineWidth = 0.0f;
+	CabeloFem.Sobrancelhas[1].OutlineWidth = 0.0f;
 
-	CabeloFem.Cabelot[2].SContorno=1;
-	CabeloFem.Cabelof[2].SContorno=1;
-	CabeloFem.Cabelof[3].SContorno=1;
-	CabeloFem.Cabelof[4].SContorno=1;
+	CabeloFem.Cabelot[2].OutlineWidth = 0.0f;
+	CabeloFem.Cabelof[2].OutlineWidth = 0.0f;
+	CabeloFem.Cabelof[3].OutlineWidth = 0.0f;
+	CabeloFem.Cabelof[4].OutlineWidth = 0.0f;
 
-	CabeloMasc.Sobrancelhas[0].SContorno=1;
-	CabeloMasc.Sobrancelhas[1].SContorno=1;
+	CabeloMasc.Sobrancelhas[0].OutlineWidth = 0.0f;
+	CabeloMasc.Sobrancelhas[1].OutlineWidth = 0.0f;
 
-	CabeloMasc.Cabelot[2].SContorno=1;
-	CabeloMasc.Cabelof[2].SContorno=1;
-	CabeloMasc.Cabelof[3].SContorno=1;
-	CabeloMasc.Cabelof[4].SContorno=1;
+	CabeloMasc.Cabelot[2].OutlineWidth = 0.0f;
+	CabeloMasc.Cabelof[2].OutlineWidth = 0.0f;
+	CabeloMasc.Cabelof[3].OutlineWidth = 0.0f;
+	CabeloMasc.Cabelof[4].OutlineWidth = 0.0f;
 
-	Mulher.Olhos[0].SContorno=1;
-	Mulher.Olhos[1].SContorno=1;
-	Mulher.Olhos[4].SContorno=1;
-	Mulher.Olhos[5].SContorno=1;
-	Mulher.Olhos[8].SContorno=1;
-	Mulher.Olhos[9].SContorno=1;
-	Mulher.Olhos[10].SContorno=1;
-	Mulher.Olhos[11].SContorno=1;
-	Mulher.Olhos[12].SContorno=1;
-	Mulher.Olhos[13].SContorno=1;
+	Mulher.Olhos[0].OutlineWidth = 0.0f;
+	Mulher.Olhos[1].OutlineWidth = 0.0f;
+	Mulher.Olhos[4].OutlineWidth = 0.0f;
+	Mulher.Olhos[5].OutlineWidth = 0.0f;
+	Mulher.Olhos[10].OutlineWidth = 0.0f;
+	Mulher.Olhos[11].OutlineWidth = 0.0f;
+	Mulher.Olhos[12].OutlineWidth = 0.0f;
+	Mulher.Olhos[13].OutlineWidth = 0.0f;
 
-	Homem.Olhos[0].SContorno=1;
-	Homem.Olhos[1].SContorno=1;
-	Homem.Olhos[2].SContorno=1;
-	Homem.Olhos[4].SContorno=1;
-	Homem.Olhos[5].SContorno=1;
-	Homem.Olhos[6].SContorno=1;
-	Homem.Olhos[7].SContorno=1;
-	Homem.Olhos[8].SContorno=1;
-	Homem.Olhos[9].SContorno=1;
-	Homem.Olhos[10].SContorno=1;
-	Homem.Olhos[11].SContorno=1;
+	Homem.Olhos[0].OutlineWidth = 0.0f;
+	Homem.Olhos[1].OutlineWidth = 0.0f;
+	Homem.Olhos[5].OutlineWidth = 0.0f;
+	Homem.Olhos[6].OutlineWidth = 0.0f;
+	Homem.Olhos[7].OutlineWidth = 0.0f;
+	Homem.Olhos[8].OutlineWidth = 0.0f;
 	
-	Mulher.Nariz[5].SContorno=1;
+	Mulher.Nariz[5].OutlineWidth = 0.0f;
 
-	Homem.Nariz[5].SContorno=1;
+	Homem.Nariz[5].OutlineWidth = 0.0f;
 
-	Mulher.Boca[2].SContorno=1;
-	Mulher.Boca[3].SContorno=1;
-	Mulher.Boca[6].SContorno=1;
-	Mulher.Boca[7].SContorno=1;
-	Mulher.Boca[8].SContorno=1;
+	Mulher.Boca[2].OutlineWidth = 0.0f;
+	Mulher.Boca[3].OutlineWidth = 0.0f;
+	Mulher.Boca[6].OutlineWidth = 0.0f;
+	Mulher.Boca[7].OutlineWidth = 0.0f;
+	Mulher.Boca[8].OutlineWidth = 0.0f;
 
-	RoupaFem.Blusa[2].SContorno=1;
-	RoupaFem.Calca[2].SContorno=1;
+	RoupaFem.Blusa[2].OutlineWidth = 0.0f;
+	RoupaFem.Calca[2].OutlineWidth = 0.0f;
 
-	RoupaMasc.Blusa[2].SContorno=1;
-	RoupaMasc.Calca[2].SContorno=1;
+	RoupaMasc.Blusa[2].OutlineWidth = 0.0f;
+	RoupaMasc.Calca[2].OutlineWidth = 0.0f;
 	
-	SetaCor(&C111,1,1,1);//Cor Branca
-	SetaCor(&C000,0,0,0);//Cor Negra
-	SetaCor(&C001,0,0,1);//Cor Azul
-
 	ColoreGrupo2V(Mulher.Bracos,Cores.Pele,4);//Colore Grupo Morfologico
 	ColoreGrupo2V(Mulher.Pernas,Cores.Pele,10);
 	ColoreGrupo2V(Mulher.Pes,Cores.Pele,8);
@@ -2119,8 +1835,8 @@ void Inicializa (void){
 	ColoreGrupo2V(CabeloFem.Cabelot,Cores.Cabelo,3);
 	ColoreGrupo2V(CabeloFem.Cabelof,Cores.Cabelo,5);
 	ColoreGrupo2V(CabeloFem.Sobrancelhas,C000,2);
-	ColoreGrupo2V(Mulher.Boca,MisturaCor(Cores.Pele,Cores.Batom,0.3),9);//Mistura o Batom com a cor da pele
-	Colore2V(&Mulher.Boca[8],MisturaCor(MisturaCor(Cores.Pele,Cores.Batom,0.3),C111,0.3));//Da o reflexo da boca
+
+	FillMouthColors();
 
 	ColoreGrupo2V(Homem.Cabeca,Cores.Pele,5);
 	ColoreGrupo2V(CabeloMasc.Cabelot,Cores.Cabelo,3);
@@ -2135,17 +1851,11 @@ void Inicializa (void){
 
 	Colore2V(&Mulher.Olhos[0],C111);
 	Colore2V(&Mulher.Olhos[1],C111);
-	Colore2V(&Mulher.Olhos[8],Cores.Iris);
-	Colore2V(&Mulher.Olhos[9],Cores.Iris);
-	Colore2V(&Mulher.Olhos[12],MisturaCor(Cores.Iris,C111,0.4));
-	Colore2V(&Mulher.Olhos[13],MisturaCor(Cores.Iris,C111,0.4));
 
 	Colore2V(&Homem.Olhos[0],C111);
 	Colore2V(&Homem.Olhos[1],C111);
-	Colore2V(&Homem.Olhos[2],Cores.Iris);
-	Colore2V(&Homem.Olhos[4],Cores.Iris);
-	Colore2V(&Homem.Olhos[7],MisturaCor(Cores.Iris,C111,0.4));
-	Colore2V(&Homem.Olhos[8],MisturaCor(Cores.Iris,C111,0.4));
+
+	FillIrisColors();
 
 	Colore3V(&Mulher.Nariz[5],Cores.Pele);
 
@@ -2207,17 +1917,7 @@ void Desenha(void){
 
 	Scenery::Draw();									//Desenha o fundo
 	
-	std::optional<InterpolationCommand> command =
-		_tabsSelector.Run(_mouseManager);
-
-	bool isChanged = command.has_value();
-
-	if (isChanged)
-	{
-		InterpolationCommand interpolation = command.value();
-
-		_avatarCustomizer.SetInterpolation(interpolation);
-	}
+	_tabsSelector.RunTabs(_mouseManager);
 	
 	//O desenho deve ser destrinchado na aba corpos virtuais
     Qual=1;
@@ -2226,7 +1926,7 @@ void Desenha(void){
 	glPushMatrix();
 	glTranslatef(320,65,0); 
 
-	if(!Morfo.Sexo){//Mulher ou Homem
+	if(!Morfo.Gender){//Mulher ou Homem
 		//Mulher
 		glPushMatrix();
 		glTranslatef(0,MDeslCab,0);
@@ -2289,6 +1989,22 @@ void Desenha(void){
 	}
 	glPopMatrix();
 
+	//The components and the scenery use the default width
+
+	glLineWidth(DEFAULT_OUTLINE_WIDTH);
+
+	std::optional<InterpolationCommand> command =
+		_tabsSelector.Run(_mouseManager);
+
+	bool isChanged = command.has_value();
+
+	if (isChanged)
+	{
+		InterpolationCommand interpolation = command.value();
+
+		_avatarCustomizer.SetInterpolation(interpolation);
+	}
+
 	if(_tabsSelector.GetIsCurrent("Fisico")){//tela fisico
 		float g_tronco, g_pernas, m_tronco, m_pernas;//auxiliares desproporcao tronco e pernas
 		
@@ -2326,22 +2042,6 @@ void Desenha(void){
 
 			Associa2V(Homem.Cabeca, 5, Morfo.Queixo.Valor, g_face);
 		}
-
-		_genderToggle.Run(_mouseManager);
-
-		Morfo.Sexo = _genderToggle.GetIsOn();
-
-
-		Morfo.Altura.Valor     = Barra( 45 ,200,&Morfo.Altura.Desloc,  "Altura");
-		Morfo.TamPeitos.Valor  = Barra(100 ,100,&Morfo.TamPeitos.Desloc,"Seios");
-
-		Morfo.Musculos.Valor   = Barra(440,350,&Morfo.Musculos.Desloc,"Musculos");
-		Morfo.MuscTronco.Valor = Barra(480,300,&Morfo.MuscTronco.Desloc, "M-Tronco");
-		Morfo.MuscPernas.Valor = Barra(480,250,&Morfo.MuscPernas.Desloc, "M-Pernas");
-		
-		Morfo.Gordura.Valor    = Barra(440,150,&Morfo.Gordura.Desloc, "Gordura");
-		Morfo.GordTronco.Valor = Barra(480,100,&Morfo.GordTronco.Desloc, "G-Tronco");
-		Morfo.GordPernas.Valor = Barra(480, 50,&Morfo.GordPernas.Desloc, "G-Pernas");
 	}
 
 	if(_tabsSelector.GetIsCurrent("Face")){//tela fisico
@@ -2359,16 +2059,6 @@ void Desenha(void){
 			Associa3V(Homem.Nariz,  6, Morfo.TamNariz.Valor, Morfo.LarNariz.Valor, Morfo.IncNariz.Valor);
 			Associa2V(Homem.Olhos, 12, Morfo.TamOlhos.Valor, Morfo.IncOlhos.Valor);
 		}
-
-		Morfo.Queixo.Valor   = Barra(60 ,300,&Morfo.Queixo.Desloc,  "Queixo");
-		Morfo.GordFace.Valor = Barra(100,250,&Morfo.GordFace.Desloc,  "Gordura");
-		Morfo.TamBoca.Valor  = Barra(60,150,&Morfo.TamBoca.Desloc, "Boca");
-		Morfo.LarBoca.Valor  = Barra(100,100,&Morfo.LarBoca.Desloc,"Largura");
-		Morfo.TamOlhos.Valor = Barra(440,300,&Morfo.TamOlhos.Desloc,"Olhos");
-		Morfo.IncOlhos.Valor = Barra(480,250,&Morfo.IncOlhos.Desloc,"Inclinacao");
-		Morfo.TamNariz.Valor = Barra(440,175,&Morfo.TamNariz.Desloc,"Nariz");
-		Morfo.LarNariz.Valor = Barra(480,125,&Morfo.LarNariz.Desloc,"Largura");
-		Morfo.IncNariz.Valor = Barra(480,75, &Morfo.IncNariz.Desloc,"Inclinacao");
 	}
 
 	if(_tabsSelector.GetIsCurrent("Cabelos")){
@@ -2382,23 +2072,12 @@ void Desenha(void){
 	}
 
 	if(_tabsSelector.GetIsCurrent("Roupas")){
-		_nakedToggle.Run(_mouseManager);
-
-		Morfo.Pelado = _nakedToggle.GetIsOn();
-
         if (!Morfo.Pelado) ColoreGrupo3V(Mulher.Peitos,C111,6);
         else ColoreGrupo3V(Mulher.Peitos,Cores.Pele,6);
 	}
 
 	if(_tabsSelector.GetIsCurrent("Cores")){
-		struct Cor CAux;
-		SetaCor(&CAux,1,1,1);//Cor Branca
-
-		CorZero();//Gerencia o caso de todas as cores serem 0
-
-		TabCor(20,100,"Pele",&Cores.Pele,P.Pele);
-		TabCor(420,250,"Olhos",&Cores.Iris,P.Iris);
-		TabCor(420,100,"Cabelos",&Cores.Cabelo,P.Cabelo);
+		UpdateColors();
 		
 		{
 			ColoreGrupo2V(Mulher.Bracos,Cores.Pele,4);
@@ -2410,16 +2089,11 @@ void Desenha(void){
             else ColoreGrupo3V(Mulher.Peitos,Cores.Pele,6);
 			ColoreGrupo2V(Mulher.Cabeca,Cores.Pele,5);
 			Colore3V(&Mulher.Nariz[5],Cores.Pele);
-			ColoreGrupo2V(Mulher.Boca,MisturaCor(Cores.Pele,Cores.Batom,0.3),9);//Mistura o Batom com a cor da pele
-			Colore2V(&Mulher.Boca[8],MisturaCor(MisturaCor(Cores.Pele,Cores.Batom,0.3),CAux,0.3));//Da o reflexo da boca
+
+			FillMouthColors();
 
 			ColoreGrupo2V(CabeloFem.Cabelot,Cores.Cabelo,3);
 			ColoreGrupo2V(CabeloFem.Cabelof,Cores.Cabelo,5);
-
-			Colore2V(&Mulher.Olhos[8],Cores.Iris);
-			Colore2V(&Mulher.Olhos[9],Cores.Iris);
-			Colore2V(&Mulher.Olhos[12],MisturaCor(Cores.Iris,CAux,0.4));
-			Colore2V(&Mulher.Olhos[13],MisturaCor(Cores.Iris,CAux,0.4));
 		}{
 			ColoreGrupo2V(Homem.Bracos,Cores.Pele,4);
 			ColoreGrupo2V(Homem.Pernas,Cores.Pele,10);
@@ -2433,12 +2107,9 @@ void Desenha(void){
 
 			ColoreGrupo2V(CabeloMasc.Cabelot,Cores.Cabelo,3);
 			ColoreGrupo2V(CabeloMasc.Cabelof,Cores.Cabelo,5);
-
-			Colore2V(&Homem.Olhos[2],Cores.Iris);
-			Colore2V(&Homem.Olhos[4],Cores.Iris);
-			Colore2V(&Homem.Olhos[7],MisturaCor(Cores.Iris,CAux,0.4));
-			Colore2V(&Homem.Olhos[8],MisturaCor(Cores.Iris,CAux,0.4));
 		}
+
+		FillIrisColors();
 	}
 
 	if(_tabsSelector.GetIsCurrent("Corpo-Virtual")){
@@ -2463,7 +2134,9 @@ int main(int argc, char **argv){
 	Janela.x=Janela.Max_x;
 	Janela.y=Janela.Max_y;
 	
-	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
+	glutInitDisplayMode(
+		GLUT_DOUBLE | GLUT_RGB | GLUT_MULTISAMPLE
+	);
     glutInitWindowSize(Janela.x,Janela.y);
     glutInitWindowPosition(10,10);
 	

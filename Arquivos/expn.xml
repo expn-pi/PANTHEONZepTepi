@@ -1,5 +1,6 @@
 <?xml  version="1.0" encoding="UTF-8"?>
-<cv sexo="m">
+<cv version="0.2">
+<gender>1.000000</gender>
 <altura>0.200000</altura>
 <musculos>0.620000
 <tronco>-0.400000</tronco>
@@ -10,8 +11,8 @@
 <face>-0.460000</face></gordura>
 <queixo>-0.940000</queixo>
 <pele>
-<branca>4.000000</branca>
-<indigena>1.000000</indigena></pele>
+<melanin>-0.620000</melanin>
+<hue>0.420000</hue></pele>
 <boca>0.440000
 <largura>0.700000</largura></boca>
 <nariz>0.980000
@@ -19,10 +20,10 @@
 <inclinacao>-0.980000</inclinacao></nariz>
 <olhos>0.520000
 <inclinacao>-0.960000</inclinacao>
-<negros>2.000000</negros>
-<verdes>1.000000</verdes>
-<castanhos>4.000000</castanhos></olhos>
+<melanin>0.280000</melanin>
+<hue>0.020000</hue></olhos>
 <cabelos>0.760000
 <ondulacao>0.020000</ondulacao>
-<castanhos>1.000000</castanhos></cabelos>
+<melanin>0.460000</melanin>
+<hue>0.040000</hue></cabelos>
 </cv>

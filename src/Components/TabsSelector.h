@@ -6,7 +6,11 @@
 #include <optional>
 
 #include "Tab.h"
+#include "../Tabs/BodyTab.h"
+#include "../Tabs/FaceTab.h"
 #include "../Tabs/HairTab.h"
+#include "../Tabs/ColorsTab.h"
+#include "../Tabs/ClothesTab.h"
 
 class TabsSelector
 {
@@ -61,14 +65,17 @@ class TabsSelector
 
         // Run
 
-        std::optional<InterpolationCommand> Run(
-            MouseManager mouse
-        )
+        void RunTabs(MouseManager mouse)
         {
             this->_updateCurrentTab(mouse);
 
             this->_drawTabs();
+        }
 
+        std::optional<InterpolationCommand> Run(
+            MouseManager mouse
+        )
+        {
             std::shared_ptr<Tab> currentTab =
                 this->_tabs[this->_currentTabIndex];
 
@@ -108,11 +115,31 @@ class TabsSelector
             int x, int y, std::string name
         )
         {
+            bool isBody = name == "Fisico";
+            bool isFace = name == "Face";
             bool isHair = name == "Cabelos";
+            bool isClothes = name == "Roupas";
+            bool isColors = name == "Cores";
 
-            if (isHair)
+            if (isBody)
+            {
+                return std::make_shared<BodyTab>(x, y, name);
+            }
+            else if (isFace)
+            {
+                return std::make_shared<FaceTab>(x, y, name);
+            }
+            else if (isHair)
             {
                 return std::make_shared<HairTab>(x, y, name);
+            }
+            else if (isClothes)
+            {
+                return std::make_shared<ClothesTab>(x, y, name);
+            }
+            else if (isColors)
+            {
+                return std::make_shared<ColorsTab>(x, y, name);
             }
             else
             {

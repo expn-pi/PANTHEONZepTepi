@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
 
 #include <GL/glut.h>
 
@@ -29,6 +30,8 @@ class Slider : public AbstractInterpolationComponent
         float _half_d_x;
 
         float _button_x;
+
+        int _button_half_d_x = 10;
 
     public:
 
@@ -74,15 +77,21 @@ class Slider : public AbstractInterpolationComponent
 
         void _updateValue(MouseManager mouse) override
         {
+            // The area has the whole button, even at the ends
+
+            int button_d_x = 2 * this->_button_half_d_x;
+
+            int area_x = this->_x - this->_button_half_d_x;
             int area_y = this->_y - this->_d_y;
 
+            int area_d_x = this->_d_x + button_d_x;
             int area_d_y = 2 * this->_d_y;
 
             bool isClicked =
                 BaseComponent::
                     IsClicked(
-                        this->_x, area_y,
-                        this->_d_x, area_d_y, mouse
+                        area_x, area_y,
+                        area_d_x, area_d_y, mouse
                     );
 
             if (isClicked)
@@ -95,7 +104,12 @@ class Slider : public AbstractInterpolationComponent
 
                 float value = distance / this->_half_d_x;
 
-                this->SetValue(value);
+                float clampedValue =
+                    std::clamp(
+                        value, -1.0f, 1.0f
+                    );
+
+                this->SetValue(clampedValue);
             }
         }
 
@@ -140,8 +154,10 @@ class Slider : public AbstractInterpolationComponent
 
         void _drawButton()
         {
-            float x_0 = this->_button_x - 10.0f;
-            float x_1 = this->_button_x + 10.0f;
+            float half_d_x = (float)this->_button_half_d_x;
+
+            float x_0 = this->_button_x - half_d_x;
+            float x_1 = this->_button_x + half_d_x;
 
             float y = (float)this->_y;
 

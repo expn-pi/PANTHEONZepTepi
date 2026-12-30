@@ -1,3 +1,4 @@
 <?xml  version="1.0" encoding="UTF-8"?>
-<cv sexo="f">
+<cv version="0.2">
+<gender>-1.000000</gender>
 </cv>

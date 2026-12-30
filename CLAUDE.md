@@ -7,7 +7,6 @@ Starting point for Claude to work on this project. The details are in `Docs/`.
 Facts, unless marked:
 - It is a program for creating 2D avatars, the author's undergraduate thesis, completed in February 2004 under the name Sistema de Corpos Virtuais (Virtual Bodies System). The user adjusts the parts of the body, such as height, muscles, fat, face, skin, hair and clothes, and the program interpolates the vertices of each part between extreme versions. The configurations are saved in XML.
 - Its proposal was already PANTHEON's: a standard description of the avatar, usable in any virtual environment. This project is the origin of the PANTHEON system, whose programs carry the PANTHEON name in front.
-- In the medium term, this program and the PANTHEON Avatar Builder will converge (decision; see `Docs/Pending.md`, item 19).
 - It is written in C++, with the old OpenGL, GLU and GLUT, and runs on Windows and Linux. The code is in `src/`. `main.cpp` came from `CV14.c`, the last version of the main line, from September 2004, and is being divided into classes.
 - `main.cpp` reflects how the author worked in 2004. The new classes and the rules of this file reflect how he works today.
 - The author works alone on the project.
@@ -17,10 +16,10 @@ Facts, unless marked:
 
 Decisions, unless marked:
 1. Put the original code in a public repository on GitHub (done).
-2. Create the documentation in the style of PANTHEON's, with only the caveats that are fundamental for the transition.
+2. Create the documentation in the style of the author's current projects, with only the caveats that are fundamental for the transition.
 3. Leave in the working folder only the content of the repository and what the documentation needs.
 4. Make the original code run again, with only the minimal changes it needs (done; see Current state).
-5. Refactor all the code in C++, with the division into classes in the style of PANTHEON (in progress).
+5. Refactor all the code in C++, with the division into classes in the style of the author's current projects (in progress).
    - The goal is to empty `main.cpp`. In the end there should be almost no structs: each class keeps its own data, and there are many classes, with low coupling and a lot of reuse.
    - In this phase, speed comes before finish. First the code goes to a class related to what it does, and the improvements come later.
    - Global data does not go to a file of global data: each piece moves to the class it belongs to.
@@ -28,22 +27,31 @@ Decisions, unless marked:
      1. Drawing of the scenery (done).
      2. Auxiliary drawing functions (done).
      3. Strings (done).
-     4. Interface components and tabs (in progress).
+     4. Interface components and tabs (in progress; only the Corpo-Virtual tab is missing).
      5. Reading and writing of the files.
-     6. Functions and data of the colors.
+     6. Functions and data of the colors (done; keeping the current colors and painting the polygons with them goes with stage 7).
      7. Functions and data of the polygons.
      8. Classes that manage sets of related polygons.
      9. Classes that manage the representations of the avatar.
-6. Adapt the program to PANTHEON's current notation.
+6. Adapt the program to PANTHEON's current notation (see `Docs/Pending.md`, item 19).
 7. Remake the program to run in the browser.
 
 ## Where things are
 
 - The repository is `expn-pi/PANTHEONZepTepi`, on GitHub, and is public.
 - The complete original material, with all the versions, the source art, the references of the time and the thesis, is kept by the author, outside the repository. When Claude needs it, it asks him where it is.
-- The rules came from the PANTHEON and PANTHEONServer projects, and several of those about C++ came from ThisIsLogic, the author's game in Unreal.
+- The rules came from the author's other projects, and several of those about C++ came from ThisIsLogic, his game in Unreal.
 
 On claude.ai, this project has a Claude project of its own.
+
+## PANTHEON, the reference
+
+Decisions:
+- PANTHEON is the system that this program is part of. In it, each character is described in a portable notation, which any program can read and show in its own style. The presentation, the list of programs and the notation (`Docs/Notation.md`) are in the repository `expn-pi/PANTHEON`.
+- The other programs of the system are not mentioned here, because this program only needs to know the notation.
+- The notation is a reference about real people, and each program does something similar. What is different in this program is documented here, saying what it differs in and why.
+- Claude does not change the documentation of other projects.
+- A note to PANTHEON is worth it only when there are signs that the reference is wrong, such as a source about real people, or when there is a clear mistake, such as a typo. Something not looking good in this program is not enough.
 
 ## Working with the author (read first)
 
@@ -86,10 +94,10 @@ Decisions, unless marked:
 - Line endings are LF in the repository and CRLF on the author's disk, converted by his git (fact; see `Docs/Git.md`).
 - In Claude's sessions, GitHub answers only through its REST API: `gh auth status` reports the token as invalid, and GraphQL, which `gh pr create` uses, is refused. So pull requests are opened, read and updated with `gh api repos/expn-pi/PANTHEONZepTepi/pulls` (fact).
 - Claude does not waste tokens: it reads only what the task asks for, and does not make surveys that the author did not ask for.
-- In simple changes, such as moving a function to a class, Claude neither builds nor tests. The author does that in Rider.
-- In a pull request, Claude builds the program once before the push, on the Linux of its own session, with the command in `Docs/Build.md`. If the change affects the drawings, it compares the images with those of the previous version, on a virtual screen, also once.
-- Any test beyond that is agreed with the author first.
-- Before any test of what was done in the author's folder, a build included, Claude says that it wants to test, and tests only if he agrees. It also warns him when a step is going to take long.
+- Claude does not build, run or test anything, scripts that draw or simulate included, unless the author asks. When it thinks that a test is worth it, it says so and waits.
+- The exception is the pull request: before the push, Claude builds the program once, only to confirm that it builds, with the command in `Docs/Build.md`.
+- When the author asks for a test, it is made in Claude's own session, with as few runs as possible, and nothing changes in the author's folder.
+- Claude warns the author when a step is going to take long.
 
 ## Commit messages
 
@@ -144,7 +152,7 @@ Decisions, unless marked:
 - When a component has a value, the component is what keeps it, and whoever uses the component reads the value through a getter. If the value can also change from outside, as when a file is opened, the component has a setter.
 - The names and the types depend on each component. `Toggle`, for example, has `GetIsOn` and `SetIsOn`. `TabsSelector` can only be read, with `GetIsCurrent`. `Button` keeps no value, and only says whether it was clicked.
 - A group of components is kept by one class, as `TabsSelector` does with the tabs.
-- Each tab is a class that inherits from `Tab` and keeps its own components. The model is `HairTab`.
+- Each tab that changes the avatar is a class that inherits from `InterpolationTab`, and only creates its groups of components. The model is `HairTab`.
 - A function in `main.cpp` may serve as a temporary link to a component, until the class that will keep it exists.
 - The position and the size should move to `BaseComponent`, and its methods should stop being static (hypothesis). The doubt is in the components with more than one click area, such as `Toggle`.
 
@@ -154,7 +162,9 @@ Decisions, unless marked:
 - What the user changes in a component reaches the avatar through a command, `InterpolationCommand`: a path, which is a list of names, and a value.
 - The command goes up as the return of `Run`, and each part puts its own name at the front. When a file is opened, it goes down through the `SetInterpolation` methods, and each part checks and removes its own name.
 - Each part knows only its own name, which comes from PANTHEON's notation. The component with the complete path was rejected, because the notation is going to change, and this way each name changes in only one place.
-- The idea came from the PANTHEON Avatar Builder, where the command goes up through events. Here they were not needed, because whoever keeps a component already calls it at each drawing (fact). Changing to events in the future is still open.
+- The path has the name of the group and the name of the component, such as `Mouth` and `Size`. The tab is not in it, because it divides the screen, and not the notation.
+- The names in the paths are provisional until the program adopts the notation.
+- Events were not needed, because whoever keeps a component already calls it at each drawing (fact). Changing to them in the future is still open.
 
 ## Code style
 
@@ -168,7 +178,7 @@ Decisions, unless marked:
 ### New code
 
 Decisions, unless marked:
-- PANTHEON's rules of vertical code, which do not depend on the language, apply from now on: the code grows downward, not sideways.
+- The rules of vertical code, which do not depend on the language, apply from now on: the code grows downward, not sideways.
   - No inline conditionals, such as a one-line `if` or the ternary operator, and no several statements on the same line. Braces on every `if` and `else`.
   - Blank lines separate statements, or small groups of related ones.
   - Conditions go into named booleans before the `if` (`bool isNotNull = pointer != nullptr;`, then `if (isNotNull)`).
@@ -226,7 +236,7 @@ Decisions, unless marked:
 ## Gender, instead of sex
 
 Decisions, unless marked:
-- The trait that the original program calls Sexo is now called gender, as in PANTHEON. The change is made little by little, in the whole project. The interface already shows Genero, but the code and the XML files still have the old name (fact; see `Docs/Pending.md`, item 17).
+- The trait that the original program calls Sexo is now called gender, as in PANTHEON's notation. The change is made little by little, in the whole project. The code and the files of version 0.2 already use the new name (fact). The old one is only in the files of version 0.1, which the program still reads, and which get the new name when they are saved again (fact).
 - Claude continues this change whenever it is opportune, such as when a task touches a part that has the old name, and helps the author to change the XML files.
 - The documentation always says gender. The only exception is data that still has the old name: the text uses the name it has at the moment, and makes clear that it will be migrated, as in: the `sexo` attribute, which will be renamed.
 
@@ -244,6 +254,7 @@ Facts, unless marked:
 |---|---|
 | `README.md` | The presentation of the program, for visitors |
 | `LICENSE` and `NOTICE` | The MIT license, and the notice of `tess.c`, where the tessellation callbacks come from |
+| `Docs/Appearance.md` | The colors and the outlines: what was decided, why, and what differs from PANTHEON's notation |
 | `Docs/Build.md` | How the Rider project and freeglut are set up, and how to build on Linux |
 | `Docs/Git.md` | What is versioned, and line endings |
 | `Docs/Pending.md` | Pending items |
@@ -251,11 +262,13 @@ Facts, unless marked:
 Rules of the README (decisions):
 - It does not repeat what PANTHEON's README already says. In each part, the first mention of PANTHEON is a link, except in the name of this program.
 
-## Current state (2026-12-26)
+## Current state (2026-12-29)
 
 Facts, unless marked:
 - The repository is public, and has the program, the documentation, the README and two example avatars (see `Docs/Git.md`).
-- The original code was converted to C++ and is being divided into classes, in stage 4 of phase 5 (see Plan). The tabs and components that are missing are in `Docs/Pending.md`.
+- The original code was converted to C++ and is being divided into classes, in stage 4 of phase 5 (see Plan). The tab that is missing is in `Docs/Pending.md`.
+- The program saves the files in version 0.2, with the gender as a number and the colors as melanin and hue. It still opens those of version 0.1, from before the files had a version.
+- PANTHEON is going to redo the research on the colors of the eyes. Claude asks the author whether the new data is ready (see `Docs/Pending.md`, item 26).
 - The known bugs of the original code are in `Docs/Pending.md`, with the other pending items.
 - What stays only in the working folder, out of git, is in `Docs/Git.md`.
 

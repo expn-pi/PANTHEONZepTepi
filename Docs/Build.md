@@ -24,5 +24,12 @@ Decisions, unless marked:
 Facts:
 - The program also builds and runs on 64-bit Linux, with GCC or Clang and the distribution's own freeglut. The command is `g++ -std=c++20 src/main.cpp -o main -lglut -lGLU -lGL -lm`, in the root of the repository.
 - It also compiles for Windows with MinGW, in 32 and 64 bits, but it has not been run that way. macOS has not been tested.
-- The last build on Linux was made on 2026-12-24, already with the new classes. With MinGW, it was before the division into classes.
+- The last build on Linux was made on 2026-12-28, already with the tabs and the colors in classes. With MinGW, it was before the division into classes.
 - With `-fsanitize=address -g` added to the Linux command, the program warns when it writes past the end of a variable. These errors may appear only on the author's computer, because Visual C++ arranges the memory in another way.
+
+## Tests in Claude's session
+
+Facts:
+- The program runs on a virtual screen, with `Xvfb`, and `xdotool` makes the clicks.
+- That screen has no anti-aliasing. A small library, loaded with `LD_PRELOAD`, solves this without changing the program: it replaces `glutSwapBuffers`, and draws with 4 samples, in a framebuffer, before sending the image to the window.
+- The result was almost the same as that of the author's screen. Small gaps in the lines, such as in the middle of the chin, only appear in that environment, and are not the program's.
