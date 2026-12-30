@@ -19,7 +19,7 @@ The interface is in Portuguese. Each tab takes care of one part of the avatar:
 | Cabelos | Hair | Size and waviness, or bald |
 | Roupas | Clothes | With or without clothes |
 | Cores | Colors | Skin, eyes and hair, each one with its melanin and its hue |
-| Corpo-Virtual | Virtual body | Opening and saving the avatar |
+| Arquivo | File | Opening and saving the avatar |
 
 ## How it works
 
@@ -75,7 +75,7 @@ This other avatar has several traits changed:
 </td>
 <td>
 
-<img src="Docs/Images/ExampleAvatar.png" width="420" alt="The Corpo-Virtual tab of the program, with the avatar this file describes">
+<img src="Docs/Images/ExampleAvatar.png" width="420" alt="The program, with the avatar this file describes">
 
 </td>
 </tr>
@@ -117,7 +117,7 @@ The ideas PANTHEON is based on were already here in 2004:
 
 The program runs on Windows and Linux, and uses the [freeglut](https://freeglut.sourceforge.net/) library. The code is in `src/`. On Windows, it is built with Visual C++, as a 32-bit console project. On Linux, a single command is enough. The details are in [`Docs/Build.md`](Docs/Build.md).
 
-It must run from the root of the repository, because that is where it reads the drawings from, in `Homem` and `Mulher`, and the avatars, in `Arquivos`. To open one of the examples, go to the Corpo-Virtual tab, click Abrir, type `0` or `expn` and click Abrir again.
+It must run from the root of the repository, because that is where it reads the drawings from, in `Homem` and `Mulher`, and the avatars, in `Arquivos`. To open one of the examples, go to the Arquivo tab, click Abrir, type `0` or `expn` and click Abrir again.
 
 ## What's next
 

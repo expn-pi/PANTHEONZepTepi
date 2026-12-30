@@ -7,6 +7,7 @@
 
 #include "BaseComponent.h"
 #include "../Auxiliary/AuxDraw.h"
+#include "../Customization/Avatar.h"
 #include "../Customization/InterpolationCommand.h"
 
 class Tab : public BaseComponent
@@ -39,8 +40,21 @@ class Tab : public BaseComponent
         {
         }
 
+        virtual void UpdateText(unsigned char key)
+        {
+        }
+
         virtual std::optional<InterpolationCommand> Run(
             MouseManager mouse
+        )
+        {
+            return std::nullopt;
+        }
+
+        // Returns the avatar that was opened, if any
+
+        virtual std::optional<Avatar> RunFiles(
+            MouseManager mouse, Avatar avatar
         )
         {
             return std::nullopt;

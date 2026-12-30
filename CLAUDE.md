@@ -7,8 +7,8 @@ Starting point for Claude to work on this project. The details are in `Docs/`.
 Facts, unless marked:
 - It is a program for creating 2D avatars, the author's undergraduate thesis, completed in February 2004 under the name Sistema de Corpos Virtuais (Virtual Bodies System). The user adjusts the parts of the body, such as height, muscles, fat, face, skin, hair and clothes, and the program interpolates the vertices of each part between extreme versions. The configurations are saved in XML.
 - Its proposal was already PANTHEON's: a standard description of the avatar, usable in any virtual environment. This project is the origin of the PANTHEON system, whose programs carry the PANTHEON name in front.
-- It is written in C++, with the old OpenGL, GLU and GLUT, and runs on Windows and Linux. The code is in `src/`. `main.cpp` came from `CV14.c`, the last version of the main line, from September 2004, and is being divided into classes.
-- `main.cpp` reflects how the author worked in 2004. The new classes and the rules of this file reflect how he works today.
+- It is written in C++, with the old OpenGL, GLU and GLUT, and runs on Windows and Linux. The code is in `src/`. `main.cpp` came from `CV14.c`, the last version of the main line, from September 2004, and was divided into classes.
+- The code that came from the original reflects how the author worked in 2004, and most of it is now in `AvatarDrawing` and in `AuxAvatarFile`. The other classes and the rules of this file reflect how he works today.
 - The author works alone on the project.
 - `CVComunicador4.c`, the most recent version, from October 2004, is a multiplayer prototype (strong hypothesis). Its code stays in the original material and may be reused later (decision).
 
@@ -20,19 +20,20 @@ Decisions, unless marked:
 3. Leave in the working folder only the content of the repository and what the documentation needs.
 4. Make the original code run again, with only the minimal changes it needs (done; see Current state).
 5. Refactor all the code in C++, with the division into classes in the style of the author's current projects (in progress).
-   - The goal is to empty `main.cpp`. In the end there should be almost no structs: each class keeps its own data, and there are many classes, with low coupling and a lot of reuse.
+   - The first goal was to empty `main.cpp`, which now has only the window, the mouse and the keyboard (done). In the end there should be almost no structs: each class keeps its own data, and there are many classes, with low coupling and a lot of reuse.
    - In this phase, speed comes before finish. First the code goes to a class related to what it does, and the improvements come later.
    - Global data does not go to a file of global data: each piece moves to the class it belongs to.
    - The stages, from the easiest to the hardest:
      1. Drawing of the scenery (done).
      2. Auxiliary drawing functions (done).
      3. Strings (done).
-     4. Interface components and tabs (in progress; only the Corpo-Virtual tab is missing).
-     5. Reading and writing of the files.
+     4. Interface components and tabs (done).
+     5. Reading and writing of the files (moved to `AuxAvatarFile` without being organized, because the code will be written again in the notation's format).
      6. Functions and data of the colors (done; keeping the current colors and painting the polygons with them goes with stage 7).
      7. Functions and data of the polygons.
      8. Classes that manage sets of related polygons.
      9. Classes that manage the representations of the avatar.
+   - The code of stages 7, 8 and 9 was gathered in `AvatarDrawing`, and these stages are the ones that divide it.
 6. Adapt the program to PANTHEON's current notation (see `Docs/Pending.md`, item 19).
 7. Remake the program to run in the browser.
 
@@ -119,7 +120,7 @@ Decisions:
 
 Decisions, unless marked:
 - The original code does not follow these principles. They apply from the refactoring of phase 5 on.
-- For new code, the model is the classes in `src/Components/` and `src/Input/`, never `main.cpp`. Claude tends to keep the style of the code it is changing, and here the goal is precisely to leave that style behind.
+- For new code, the model is the classes in `src/Components/` and `src/Input/`, never the code that came from the original. Claude tends to keep the style of the code it is changing, and here the goal is precisely to leave that style behind.
 - Maintainability over performance. Above several of the other rules, the system values low coupling, in the sense of being simple for a person to understand and change: the classes have few links between them, and the class diagram must be readable without many crossing lines. High cohesion: each class owns its domain and its rules.
 - Exceptions, which many classes may know:
   - data transport classes, which know, at worst, a few classes, which also have few connections;
@@ -144,16 +145,24 @@ Decisions, unless marked:
 - No method chaining: calls made on the result of the previous call, or methods that return the object itself so that calls can be strung together.
 - The author renames and refactors at every small change, and tests the implementations often (fact).
 
+### The avatar
+
+Decisions, unless marked:
+- `Avatar` is the description of the avatar. It keeps only the values, as the notation does, and goes from one class to another as a copy.
+- `AvatarDrawing` is how this program shows the avatar, with the polygons and the colors. In the browser version, the drawing changes, and `Avatar` can stay the same.
+- The drawing does not follow the avatar by itself: whoever changes the avatar calls `Update` (fact).
+- When a file is opened, what is not in it, such as the baldness, stays as it was.
+
 ### Interface components
 
 Decisions, unless marked:
 - Each component inherits from `BaseComponent`, which tests whether an area was clicked.
 - It keeps its own position, size, text and value, and draws itself.
 - When a component has a value, the component is what keeps it, and whoever uses the component reads the value through a getter. If the value can also change from outside, as when a file is opened, the component has a setter.
-- The names and the types depend on each component. `Toggle`, for example, has `GetIsOn` and `SetIsOn`. `TabsSelector` can only be read, with `GetIsCurrent`. `Button` keeps no value, and only says whether it was clicked.
+- The names and the types depend on each component. `Toggle`, for example, has `GetIsOn` and `SetIsOn`. `TextField` can only be read, with `GetText`. `Button` keeps no value, and only says whether it was clicked.
 - A group of components is kept by one class, as `TabsSelector` does with the tabs.
 - Each tab that changes the avatar is a class that inherits from `InterpolationTab`, and only creates its groups of components. The model is `HairTab`.
-- A function in `main.cpp` may serve as a temporary link to a component, until the class that will keep it exists.
+- `FileTab` is the exception among the tabs: it receives the current avatar and returns the one that was opened.
 - The position and the size should move to `BaseComponent`, and its methods should stop being static (hypothesis). The doubt is in the components with more than one click area, such as `Toggle`.
 
 ### Commands
@@ -209,7 +218,7 @@ Decisions:
 - Lines have at most 66 columns. Each tab counts as 4, and the parameter names that Rider shows inside the calls also count. Method declarations go up to 59.
 - When a line does not fit, it breaks as early as possible: after the `=`, after the `->`, the `.` or the `::`, and after the `(`, in this order, until the rest fits. It never breaks after `this->` or `std::`.
 - The arguments are grouped, as many as fit on each line.
-- In the declaration of a method or a variable, the break may come after the type when it is complex, such as `std::optional<InterpolationCommand>`. With simple types, only if it helps to keep the last line together. With `void`, never.
+- In the declaration of a method or a variable, the break may come after the type when it is complex, such as `std::optional<InterpolationCommand>`. In a method with such a type, it is the first break, before any in the parameters. With simple types, only if it helps to keep the last line together. With `void`, never.
 - The `{`, the `}` and the `)` that closes a broken call stay alone on the line.
 - Claude does not join lines that the author broke.
 
@@ -219,7 +228,8 @@ Decisions:
 - The `*` and the `&` stay next to the type, as in: `float* position`.
 - An object is created with the equals sign, as in: `Tab tab = Tab(x, y, name);`
 - The name of a coordinate ends with the axis, separated by a `_`, as in: `mouse_x` and `tab_y`. It is an exception to `camelCase`.
-- Comments go on a line of their own, above the code.
+- An empty constructor stays on a single line, with `{}`.
+- Comments go on a line of their own, above the code. The lines that continue a comment are indented after the `//`.
 - Includes come in groups separated by a blank line and, in each group, from the shortest to the longest.
 
 #### C++ pitfalls
@@ -229,6 +239,8 @@ Decisions, unless marked:
 - An object is copied when it is passed, assigned or gone through in a loop, and not referenced as in C# (fact). When the original is going to change, or when something keeps its address, `&` is needed, as in: `Tab& tab`.
 - A list of the base class keeps only the base part of each object (fact). To keep objects of derived classes, such as the tabs, `std::shared_ptr` is used.
 - A method never returns the address of a local variable.
+- An object does not keep pointers to its own fields. In a copy, they would still point to the original.
+- An object over 1 MB does not fit in the default stack of Windows (fact). A class with an array of that size forbids its own copies, with `= delete`.
 - A subclass does not repeat the name of a method of the base class, except to override it. C++ hides the base's method, almost always without a warning (fact).
 - A local variable gets an initial value only if some path of the code can read it before it is assigned.
 - A method that may have no result returns a `std::optional<T>`.
@@ -262,11 +274,11 @@ Facts, unless marked:
 Rules of the README (decisions):
 - It does not repeat what PANTHEON's README already says. In each part, the first mention of PANTHEON is a link, except in the name of this program.
 
-## Current state (2026-12-29)
+## Current state (2026-12-30)
 
 Facts, unless marked:
 - The repository is public, and has the program, the documentation, the README and two example avatars (see `Docs/Git.md`).
-- The original code was converted to C++ and is being divided into classes, in stage 4 of phase 5 (see Plan). The tab that is missing is in `Docs/Pending.md`.
+- The original code was converted to C++ and divided into classes. What is missing is dividing `AvatarDrawing`, in stages 7 to 9 of phase 5 (see Plan).
 - The program saves the files in version 0.2, with the gender as a number and the colors as melanin and hue. It still opens those of version 0.1, from before the files had a version.
 - PANTHEON is going to redo the research on the colors of the eyes. Claude asks the author whether the new data is ready (see `Docs/Pending.md`, item 26).
 - The known bugs of the original code are in `Docs/Pending.md`, with the other pending items.

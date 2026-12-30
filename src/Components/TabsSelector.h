@@ -8,9 +8,11 @@
 #include "Tab.h"
 #include "../Tabs/BodyTab.h"
 #include "../Tabs/FaceTab.h"
+#include "../Tabs/FileTab.h"
 #include "../Tabs/HairTab.h"
 #include "../Tabs/ColorsTab.h"
 #include "../Tabs/ClothesTab.h"
+#include "../Customization/Avatar.h"
 
 class TabsSelector
 {
@@ -33,7 +35,7 @@ class TabsSelector
             this->_tabsNames =
             {
                 "Fisico", "Face", "Cabelos", "Roupas",
-                "Cores", "Corpo-Virtual"
+                "Cores", "Arquivo"
             };
             
             this->_tabsSize = this->_tabsNames.size();
@@ -63,6 +65,16 @@ class TabsSelector
             return this->_currentTabName == tabName;
         }
 
+        // Keyboard
+
+        void UpdateText(unsigned char key)
+        {
+            std::shared_ptr<Tab> currentTab =
+                this->_tabs[this->_currentTabIndex];
+
+            currentTab->UpdateText(key);
+        }
+
         // Run
 
         void RunTabs(MouseManager mouse)
@@ -80,6 +92,18 @@ class TabsSelector
                 this->_tabs[this->_currentTabIndex];
 
             return currentTab->Run(mouse);
+        }
+
+        // Returns the avatar that was opened, if any
+
+        std::optional<Avatar> RunFiles(
+            MouseManager mouse, Avatar avatar
+        )
+        {
+            std::shared_ptr<Tab> currentTab =
+                this->_tabs[this->_currentTabIndex];
+
+            return currentTab->RunFiles(mouse, avatar);
         }
 
     private:
@@ -120,6 +144,7 @@ class TabsSelector
             bool isHair = name == "Cabelos";
             bool isClothes = name == "Roupas";
             bool isColors = name == "Cores";
+            bool isFile = name == "Arquivo";
 
             if (isBody)
             {
@@ -140,6 +165,10 @@ class TabsSelector
             else if (isColors)
             {
                 return std::make_shared<ColorsTab>(x, y, name);
+            }
+            else if (isFile)
+            {
+                return std::make_shared<FileTab>(x, y, name);
             }
             else
             {

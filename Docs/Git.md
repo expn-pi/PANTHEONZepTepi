@@ -11,7 +11,7 @@ Facts, unless marked:
 
 Decisions, unless marked:
 - `.gitignore` ignores everything in the root and allows only a list: `.gitignore` itself, `README.md`, `LICENSE`, `NOTICE`, `CLAUDE.md`, the `Docs`, `src`, `Homem` and `Mulher` folders and, in `Arquivos`, only `0.xml` and `expn.xml`, the example avatars of the README. Every new file or folder in the root must be added to that list, because whatever is not on it is invisible in TortoiseGit.
-- The `Homem` and `Mulher` folders have only the 324 `.ASE` files that `main.cpp` loads (fact). The 13 that it does not load were deleted on 2026-12-19: the two `CabecaExemplo`, the woman's `Cenario` and `Interface`, and a version of the breasts with two variables. They are still in the original material (see `CLAUDE.md`, Where things are).
+- The `Homem` and `Mulher` folders have only the 324 `.ASE` files that the program loads (fact). The 13 that it does not load were deleted on 2026-12-19: the two `CabecaExemplo`, the woman's `Cenario` and `Interface`, and a version of the breasts with two variables. They are still in the original material (see `CLAUDE.md`, Where things are).
 - The notice of `tess.c` is in `NOTICE`, and not in `LICENSE`, so that GitHub recognizes the MIT license.
 - Out of git, only in the working folder:
   - the other avatar XML files, in `Arquivos`, which serve for tests;
